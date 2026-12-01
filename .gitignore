@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.next/
+out/
+coverage/
+.env
+.env.local
+.env.*.local
+.local-pdf-spool/
+*.tsbuildinfo
+*.log
+.DS_Store
+Thumbs.db

@@ -1,0 +1,500 @@
+// Prisma Schema — Vulnerability Assessment & Reporting Platform
+// Methodology: OWASP Top 10 & CVSS v3.1 / v4.0 Ready
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ==========================================
+// Enums
+// ==========================================
+
+enum GlobalRole {
+  ADMIN
+  LEAD
+  PENTESTER
+  CLIENT
+}
+
+enum ProjectRole {
+  LEAD_PENTESTER
+  PENTESTER
+  REVIEWER
+  CLIENT_VIEWER
+}
+
+enum AssessmentStatus {
+  PLANNING
+  IN_PROGRESS
+  REVIEW
+  DELIVERED
+  ARCHIVED
+}
+
+enum AssessmentMethodology {
+  OWASP_TOP_10_2021
+  OWASP_TOP_10_2025
+  OWASP_ASVS
+  PTES
+}
+
+enum ClassificationLevel {
+  CONFIDENTIAL
+  TLP_AMBER
+  TLP_GREEN
+  TLP_CLEAR
+}
+
+enum AssetType {
+  WEB_APP
+  API
+  IP_HOST
+  DOMAIN
+  MOBILE_APP
+  CLOUD_RESOURCE
+}
+
+enum AssetCriticality {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum ScanSourceTool {
+  NMAP
+  BURP
+  OWASP_ZAP
+}
+
+enum ScanImportStatus {
+  QUEUED
+  PARSING
+  STAGED
+  COMPLETED
+  FAILED
+}
+
+enum StagingTriageStatus {
+  NEW
+  DUPLICATE
+  FALSE_POSITIVE
+  IMPORTED
+}
+
+enum CvssVersion {
+  V3_1
+  V4_0
+}
+
+enum Severity {
+  INFO
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum FindingStatus {
+  DRAFT
+  CONFIRMED
+  IN_REMEDIATION
+  RETEST_REQUESTED
+  RESOLVED
+  ACCEPTED_RISK
+}
+
+enum RemediationHorizon {
+  IMMEDIATE_24_72H
+  SHORT_TERM
+  LONG_TERM
+}
+
+enum EvidenceType {
+  STEPS
+  HTTP_REQUEST
+  HTTP_RESPONSE
+  SCREENSHOT
+  LOG
+}
+
+enum RetestStatus {
+  REQUESTED
+  IN_PROGRESS
+  PASSED_FIXED
+  FAILED_STILL_VULNERABLE
+  PARTIALLY_FIXED
+}
+
+enum ReportType {
+  EXECUTIVE
+  TECHNICAL
+  FULL
+}
+
+// ==========================================
+// Core Identity, Organization & Security
+// ==========================================
+
+model Organization {
+  id           String       @id @default(cuid())
+  name         String
+  industry     String?
+  contactEmail String?      @map("contact_email")
+  contactPhone String?      @map("contact_phone")
+  logoAssetKey String?      @map("logo_asset_key")
+  createdAt    DateTime     @default(now()) @map("created_at")
+  updatedAt    DateTime     @updatedAt @map("updated_at")
+
+  users        User[]
+  assessments  Assessment[]
+
+  @@map("organizations")
+}
+
+model User {
+  id                 String        @id @default(cuid())
+  email              String        @unique
+  fullName           String        @map("full_name")
+  passwordHash       String        @map("password_hash")
+  mfaSecretEncrypted String?       @map("mfa_secret_encrypted")
+  mfaEnabled         Boolean       @default(false) @map("mfa_enabled")
+  role               GlobalRole    @default(PENTESTER)
+  organizationId     String?       @map("organization_id")
+  isActive           Boolean       @default(true) @map("is_active")
+  lastLoginAt        DateTime?     @map("last_login_at")
+  createdAt          DateTime      @default(now()) @map("created_at")
+  updatedAt          DateTime      @updatedAt @map("updated_at")
+
+  organization       Organization?      @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+  refreshTokens      RefreshToken[]
+  assessmentMembers  AssessmentMember[]
+  uploadedScans      ScanImport[]
+  createdFindings    Finding[]          @relation("FindingCreator")
+  requestedRetests   FindingRetest[]    @relation("RetestRequester")
+  verifiedRetests    FindingRetest[]    @relation("RetestVerifier")
+  createdSnapshots   ReportSnapshot[]
+  auditLogs          AuditLog[]
+
+  @@index([organizationId])
+  @@index([role])
+  @@map("users")
+}
+
+model RefreshToken {
+  id        String    @id @default(cuid())
+  userId    String    @map("user_id")
+  tokenHash String    @unique @map("token_hash")
+  familyId  String    @map("family_id")
+  userAgent String?   @map("user_agent")
+  ipAddress String?   @map("ip_address")
+  expiresAt DateTime  @map("expires_at")
+  revokedAt DateTime? @map("revoked_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([familyId])
+  @@index([expiresAt])
+  @@map("refresh_tokens")
+}
+
+// ==========================================
+// Assessments, Project RBAC & Assets
+// ==========================================
+
+model Assessment {
+  id               String                @id @default(cuid())
+  organizationId   String                @map("organization_id")
+  title            String
+  scopeSummary     String                @map("scope_summary") @db.Text
+  methodology      AssessmentMethodology @default(OWASP_TOP_10_2021)
+  classification   ClassificationLevel   @default(CONFIDENTIAL)
+  startDate        DateTime              @map("start_date")
+  endDate          DateTime?             @map("end_date")
+  status           AssessmentStatus      @default(PLANNING)
+  executiveSummary String?               @map("executive_summary") @db.Text
+  createdAt        DateTime              @default(now()) @map("created_at")
+  updatedAt        DateTime              @updatedAt @map("updated_at")
+
+  organization     Organization            @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  members          AssessmentMember[]
+  assets           Asset[]
+  scanImports      ScanImport[]
+  stagingItems     ScanImportStagingItem[]
+  findings         Finding[]
+  reportSnapshots  ReportSnapshot[]
+
+  @@index([organizationId])
+  @@index([status])
+  @@map("assessments")
+}
+
+model AssessmentMember {
+  id           String      @id @default(cuid())
+  assessmentId String      @map("assessment_id")
+  userId       String      @map("user_id")
+  projectRole  ProjectRole @map("project_role")
+  assignedAt   DateTime    @default(now()) @map("assigned_at")
+
+  assessment   Assessment  @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+  user         User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([assessmentId, userId])
+  @@index([userId])
+  @@map("assessment_members")
+}
+
+model Asset {
+  id           String           @id @default(cuid())
+  assessmentId String           @map("assessment_id")
+  identifier   String
+  assetType    AssetType        @map("asset_type")
+  port         Int?
+  service      String?
+  criticality  AssetCriticality @default(MEDIUM)
+  notes        String?
+  createdAt    DateTime         @default(now()) @map("created_at")
+
+  assessment   Assessment       @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+  findings     FindingAsset[]
+
+  @@index([assessmentId])
+  @@index([identifier])
+  @@map("assets")
+}
+
+// ==========================================
+// Scan Ingestion & Staging Pipeline
+// ==========================================
+
+model ScanImport {
+  id               String           @id @default(cuid())
+  assessmentId     String           @map("assessment_id")
+  sourceTool       ScanSourceTool   @map("source_tool")
+  originalFilename String           @map("original_filename")
+  fileHash         String           @map("file_hash")
+  status           ScanImportStatus @default(QUEUED)
+  parsedCount      Int              @default(0) @map("parsed_count")
+  errorMessage     String?          @map("error_message")
+  uploadedById     String           @map("uploaded_by_id")
+  createdAt        DateTime         @default(now()) @map("created_at")
+  completedAt      DateTime?        @map("completed_at")
+
+  assessment       Assessment              @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+  uploadedBy       User                    @relation(fields: [uploadedById], references: [id], onDelete: Restrict)
+  stagingItems     ScanImportStagingItem[]
+  findings         Finding[]
+
+  @@unique([assessmentId, fileHash])
+  @@index([assessmentId])
+  @@map("scan_imports")
+}
+
+model ScanImportStagingItem {
+  id                String              @id @default(cuid())
+  scanImportId      String              @map("scan_import_id")
+  assessmentId      String              @map("assessment_id")
+  title             String
+  owaspCategory     String?             @map("owasp_category")
+  cweId             String?             @map("cwe_id")
+  cvssVector        String?             @map("cvss_vector")
+  estimatedSeverity Severity            @default(INFO) @map("estimated_severity")
+  affectedAssetRef  String?             @map("affected_asset_ref")
+  affectedEndpoint  String?             @map("affected_endpoint")
+  description       String?             @db.Text
+  remediation       String?             @db.Text
+  rawPayloadJson    Json                @map("raw_payload_json")
+  fingerprintHash   String              @map("fingerprint_hash")
+  triageStatus      StagingTriageStatus @default(NEW) @map("triage_status")
+  matchedFindingId  String?             @map("matched_finding_id")
+  createdAt         DateTime            @default(now()) @map("created_at")
+
+  scanImport        ScanImport          @relation(fields: [scanImportId], references: [id], onDelete: Cascade)
+  assessment        Assessment          @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+  matchedFinding    Finding?            @relation(fields: [matchedFindingId], references: [id], onDelete: SetNull)
+
+  @@index([scanImportId])
+  @@index([assessmentId, triageStatus])
+  @@index([fingerprintHash])
+  @@map("scan_import_staging_items")
+}
+
+// ==========================================
+// Vulnerability Knowledge Base & Findings
+// ==========================================
+
+model VulnerabilityTemplate {
+  id                 String             @id @default(cuid())
+  slug               String             @unique
+  title              String
+  titleAr            String?            @map("title_ar")
+  owaspCategory      String             @map("owasp_category")
+  owaspVersion       String             @default("2021") @map("owasp_version")
+  cweId              String             @map("cwe_id")
+  defaultCvssVector  String             @map("default_cvss_vector")
+  defaultSeverity    Severity           @map("default_severity")
+  remediationHorizon RemediationHorizon @default(SHORT_TERM) @map("remediation_horizon")
+  descriptionTpl     String             @map("description_tpl") @db.Text
+  businessImpactTpl  String             @map("business_impact_tpl") @db.Text
+  remediationTpl     String             @map("remediation_tpl") @db.Text
+  referencesJson     Json               @default("[]") @map("references_json")
+  createdAt          DateTime           @default(now()) @map("created_at")
+  updatedAt          DateTime           @updatedAt @map("updated_at")
+
+  findings           Finding[]
+
+  @@index([owaspCategory])
+  @@index([cweId])
+  @@map("vulnerability_templates")
+}
+
+model Finding {
+  id                 String             @id @default(cuid())
+  assessmentId       String             @map("assessment_id")
+  findingCode        String             @map("finding_code")
+  templateId         String?            @map("template_id")
+  scanImportId       String?            @map("scan_import_id")
+  createdById        String?            @map("created_by_id")
+  title              String
+  owaspCategory      String             @map("owasp_category")
+  owaspVersion       String             @default("2021") @map("owasp_version")
+  cweId              String?            @map("cwe_id")
+  cvssVersion        CvssVersion        @default(V3_1) @map("cvss_version")
+  cvssVector         String             @map("cvss_vector")
+  cvssBaseScore      Decimal            @map("cvss_base_score") @db.Decimal(3, 1)
+  cvssTemporalScore  Decimal?           @map("cvss_temporal_score") @db.Decimal(3, 1)
+  cvssEnvScore       Decimal?           @map("cvss_env_score") @db.Decimal(3, 1)
+  finalScore         Decimal            @map("final_score") @db.Decimal(3, 1)
+  severity           Severity
+  status             FindingStatus      @default(DRAFT)
+  remediationHorizon RemediationHorizon @default(SHORT_TERM) @map("remediation_horizon")
+  description        String             @db.Text
+  businessImpact     String             @map("business_impact") @db.Text
+  remediation        String             @db.Text
+  referencesJson     Json               @default("[]") @map("references_json")
+  fingerprintHash    String             @map("fingerprint_hash")
+  createdAt          DateTime           @default(now()) @map("created_at")
+  updatedAt          DateTime           @updatedAt @map("updated_at")
+
+  assessment         Assessment              @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+  template           VulnerabilityTemplate?  @relation(fields: [templateId], references: [id], onDelete: SetNull)
+  scanImport         ScanImport?             @relation(fields: [scanImportId], references: [id], onDelete: SetNull)
+  createdBy          User?                   @relation("FindingCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  assets             FindingAsset[]
+  evidences          FindingEvidence[]
+  retests            FindingRetest[]
+  matchedStaging     ScanImportStagingItem[]
+
+  @@unique([assessmentId, findingCode])
+  @@index([assessmentId, severity])
+  @@index([assessmentId, status])
+  @@index([fingerprintHash])
+  @@map("findings")
+}
+
+model FindingAsset {
+  id               String  @id @default(cuid())
+  findingId        String  @map("finding_id")
+  assetId          String  @map("asset_id")
+  affectedEndpoint String? @map("affected_endpoint")
+  parameterName    String? @map("parameter_name")
+
+  finding          Finding @relation(fields: [findingId], references: [id], onDelete: Cascade)
+  asset            Asset   @relation(fields: [assetId], references: [id], onDelete: Cascade)
+
+  @@unique([findingId, assetId, affectedEndpoint])
+  @@index([assetId])
+  @@map("finding_assets")
+}
+
+model FindingEvidence {
+  id             String       @id @default(cuid())
+  findingId      String       @map("finding_id")
+  type           EvidenceType
+  caption        String?
+  contentText    String?      @map("content_text") @db.Text
+  fileStorageKey String?      @map("file_storage_key")
+  exifStripped   Boolean      @default(false) @map("exif_stripped")
+  isRedacted     Boolean      @default(false) @map("is_redacted")
+  sortOrder      Int          @default(0) @map("sort_order")
+  createdAt      DateTime     @default(now()) @map("created_at")
+
+  finding        Finding      @relation(fields: [findingId], references: [id], onDelete: Cascade)
+
+  @@index([findingId, sortOrder])
+  @@map("finding_evidences")
+}
+
+model FindingRetest {
+  id                String       @id @default(cuid())
+  findingId         String       @map("finding_id")
+  requestedById     String       @map("requested_by_id")
+  verifiedById      String?      @map("verified_by_id")
+  status            RetestStatus @default(REQUESTED)
+  requestNotes      String?      @map("request_notes") @db.Text
+  verificationNotes String?      @map("verification_notes") @db.Text
+  evidenceJson      Json         @default("[]") @map("evidence_json")
+  requestedAt       DateTime     @default(now()) @map("requested_at")
+  verifiedAt        DateTime?    @map("verified_at")
+
+  finding           Finding      @relation(fields: [findingId], references: [id], onDelete: Cascade)
+  requestedBy       User         @relation("RetestRequester", fields: [requestedById], references: [id], onDelete: Restrict)
+  verifiedBy        User?        @relation("RetestVerifier", fields: [verifiedById], references: [id], onDelete: SetNull)
+
+  @@index([findingId])
+  @@index([status])
+  @@map("finding_retests")
+}
+
+// ==========================================
+// Frozen Report Snapshots & Audit Trail
+// ==========================================
+
+model ReportSnapshot {
+  id                String              @id @default(cuid())
+  assessmentId      String              @map("assessment_id")
+  versionLabel      String              @map("version_label")
+  reportType        ReportType          @default(FULL) @map("report_type")
+  classification    ClassificationLevel @default(CONFIDENTIAL)
+  frozenPayloadJson Json                @map("frozen_payload_json")
+  pdfStorageKey     String?             @map("pdf_storage_key")
+  shareTokenHash    String?             @unique @map("share_token_hash")
+  passcodeHash      String?             @map("passcode_hash")
+  failedAttempts    Int                 @default(0) @map("failed_attempts")
+  expiresAt         DateTime?           @map("expires_at")
+  revokedAt         DateTime?           @map("revoked_at")
+  createdById       String              @map("created_by_id")
+  createdAt         DateTime            @default(now()) @map("created_at")
+
+  assessment        Assessment          @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+  createdBy         User                @relation(fields: [createdById], references: [id], onDelete: Restrict)
+
+  @@index([assessmentId])
+  @@map("report_snapshots")
+}
+
+model AuditLog {
+  id           String   @id @default(cuid())
+  actorId      String?  @map("actor_id")
+  action       String
+  entityType   String   @map("entity_type")
+  entityId     String?  @map("entity_id")
+  ipAddress    String?  @map("ip_address")
+  userAgent    String?  @map("user_agent")
+  metadataJson Json     @default("{}") @map("metadata_json")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  actor        User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([actorId])
+  @@index([entityType, entityId])
+  @@index([createdAt])
+  @@map("audit_logs")
+}

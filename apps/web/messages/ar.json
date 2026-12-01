@@ -1,0 +1,47 @@
+{
+  "app": {
+    "name": "منصة تقييم وتقارير الثغرات الأمنية",
+    "shortName": "VulnOps Audit",
+    "clientReadOnlyBanner": "وضع عرض العميل للقراءة فقط — أدوات التحرير والاستيراد مخفية",
+    "logout": "تسجيل الخروج",
+    "darkMode": "الوضع الليلي",
+    "lightMode": "وضع الطباعة الفاتح"
+  },
+  "nav": {
+    "dashboard": "لوحة ملخص الخطورة",
+    "assessments": "دليل المشاريع",
+    "findings": "الثغرات الأمنية",
+    "scanImport": "استيراد الفحوصات",
+    "templates": "مكتبة قوالب OWASP",
+    "reports": "التقرير النهائي"
+  },
+  "auth": {
+    "signInTitle": "تسجيل الدخول لمنصة التقييم الأمني",
+    "email": "البريد الإلكتروني",
+    "password": "كلمة المرور",
+    "signIn": "دخول آمن",
+    "mfaCode": "رمز التحقق الثنائي (TOTP 6 أرقام)",
+    "verifyMfa": "تأكيد رمز MFA",
+    "demoAccounts": "حسابات العرض التجريبي (Demo Mode)"
+  },
+  "severity": {
+    "CRITICAL": "حرجة",
+    "HIGH": "عالية",
+    "MEDIUM": "متوسطة",
+    "LOW": "منخفضة",
+    "INFO": "معلوماتية"
+  },
+  "status": {
+    "DRAFT": "مسودة",
+    "CONFIRMED": "مؤكدة",
+    "IN_REMEDIATION": "قيد المعالجة",
+    "RETEST_REQUESTED": "طلب إعادة فحص",
+    "RESOLVED": "تم الحل",
+    "ACCEPTED_RISK": "مخاطرة مقبولة"
+  },
+  "horizon": {
+    "IMMEDIATE_24_72H": "فوري (24–72 ساعة)",
+    "SHORT_TERM": "قصير المدى (1–4 أسابيع)",
+    "LONG_TERM": "طويل المدى (تحسين هيكلي)"
+  }
+}

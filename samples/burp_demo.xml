@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<issues burpVersion="2026.2" exportTime="Tue Dec 01 09:30:00 EET 2026">
+  <issue>
+    <serialNumber>100001</serialNumber>
+    <type>5244416</type>
+    <name>Strict transport security not enforced</name>
+    <host ip="203.0.113.42">https://portal.fintrust.example</host>
+    <path>/dashboard</path>
+    <location>/dashboard</location>
+    <severity>Low</severity>
+    <confidence>Certain</confidence>
+    <issueBackground>The application does not emit a Strict-Transport-Security header over HTTPS responses.</issueBackground>
+    <remediationBackground>Configure the web server to return Strict-Transport-Security: max-age=31536000; includeSubDomains; preload.</remediationBackground>
+    <vulnerabilityClassifications>CWE-523</vulnerabilityClassifications>
+    <requestresponse>
+      <request base64="false">GET /dashboard HTTP/1.1
+Host: portal.fintrust.example
+Cookie: session=[REDACTED]</request>
+      <response base64="false">HTTP/1.1 200 OK
+Content-Type: text/html; charset=utf-8
+Server: nginx/1.24.0</response>
+    </requestresponse>
+  </issue>
+  <issue>
+    <serialNumber>100002</serialNumber>
+    <type>5243392</type>
+    <name>Cookie without SameSite attribute</name>
+    <host ip="203.0.113.42">https://portal.fintrust.example</host>
+    <path>/auth/session</path>
+    <location>/auth/session</location>
+    <severity>Information</severity>
+    <confidence>Certain</confidence>
+    <issueBackground>A session cookie is set without an explicit SameSite attribute.</issueBackground>
+    <remediationBackground>Set SameSite=Strict or SameSite=Lax along with HttpOnly and Secure flags on session cookies.</remediationBackground>
+    <vulnerabilityClassifications>CWE-1275</vulnerabilityClassifications>
+  </issue>
+</issues>

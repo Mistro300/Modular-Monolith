@@ -1,0 +1,47 @@
+{
+  "app": {
+    "name": "VulnOps Security Assessment & Reporting Platform",
+    "shortName": "VulnOps Audit",
+    "clientReadOnlyBanner": "Client Read-Only View Mode — Editing and import tools are hidden",
+    "logout": "Sign Out",
+    "darkMode": "Pentester Dark",
+    "lightMode": "Audit Light"
+  },
+  "nav": {
+    "dashboard": "Severity Summary",
+    "assessments": "Assessments",
+    "findings": "Findings",
+    "scanImport": "Scan Import",
+    "templates": "OWASP Templates",
+    "reports": "Final Report"
+  },
+  "auth": {
+    "signInTitle": "Sign In to VulnOps Audit Platform",
+    "email": "Email Address",
+    "password": "Password",
+    "signIn": "Secure Sign In",
+    "mfaCode": "6-Digit TOTP Code",
+    "verifyMfa": "Verify MFA Code",
+    "demoAccounts": "Portfolio Demo Accounts (Demo Mode)"
+  },
+  "severity": {
+    "CRITICAL": "Critical",
+    "HIGH": "High",
+    "MEDIUM": "Medium",
+    "LOW": "Low",
+    "INFO": "Informational"
+  },
+  "status": {
+    "DRAFT": "Draft",
+    "CONFIRMED": "Confirmed",
+    "IN_REMEDIATION": "In Remediation",
+    "RETEST_REQUESTED": "Retest Requested",
+    "RESOLVED": "Resolved",
+    "ACCEPTED_RISK": "Accepted Risk"
+  },
+  "horizon": {
+    "IMMEDIATE_24_72H": "Immediate (24–72h)",
+    "SHORT_TERM": "Short-Term (1–4 wks)",
+    "LONG_TERM": "Long-Term (Hardening)"
+  }
+}

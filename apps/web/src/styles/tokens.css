@@ -1,0 +1,234 @@
+/* ==========================================================================
+ * Swiss Audit Precision Design System — Approved Tokens & Print Rules
+ * Light/Document-First for 100% Web-to-PDF fidelity + Pentester Dark Mode
+ * ========================================================================== */
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Brand Primary — Oxford Navy (Light & Print) */
+  --brand-primary: #1E3A5F;
+  --brand-primary-hover: #152944;
+  --brand-primary-soft: #EFF6FF;
+
+  /* Document Control Badges */
+  --doc-confidential-fg: #881337;
+  --doc-confidential-bg: #FFF1F2;
+  --doc-tlp-amber-fg: #B45309;
+  --doc-tlp-amber-bg: #FEF3C7;
+
+  /* Neutrals — Light / Print */
+  --bg-canvas: #F6F7F9;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #EEF1F5;
+  --border-default: #DCE2EA;
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+
+  /* WCAG AA+ CVSS Severity Palette */
+  --sev-critical-fg: #991B1B;
+  --sev-critical-bg: #FEE2E2;
+  --sev-critical-solid-bg: #991B1B;
+  --sev-critical-solid-fg: #FFFFFF;
+
+  --sev-high-fg: #C2410C;
+  --sev-high-bg: #FFEDD5;
+
+  --sev-medium-fg: #92400E;
+  --sev-medium-bg: #FEF3C7;
+
+  --sev-low-fg: #0369A1;
+  --sev-low-bg: #E0F2FE;
+
+  --sev-info-fg: #475569;
+  --sev-info-bg: #F1F5F9;
+
+  /* Finding Lifecycle Status Badges */
+  --status-draft-fg: #475569;
+  --status-draft-bg: #F8FAFC;
+  --status-draft-border: #94A3B8;
+
+  --status-confirmed-fg: #9F1239;
+  --status-confirmed-bg: #FFE4E6;
+
+  --status-remediation-fg: #1D4ED8;
+  --status-remediation-bg: #DBEAFE;
+
+  --status-retest-fg: #6D28D9;
+  --status-retest-bg: #EDE9FE;
+
+  --status-resolved-fg: #047857;
+  --status-resolved-bg: #D1FAE5;
+
+  --status-accepted-fg: #B45309;
+  --status-accepted-bg: #FEF3C7;
+
+  /* Layout Dimensions */
+  --sidebar-expanded: 248px;
+  --sidebar-collapsed: 68px;
+  --report-sheet-max: 900px;
+}
+
+/* ==========================================================================
+ * Pentester Dark Mode (Web Workspace Only — NEVER applied in @media print)
+ * ========================================================================== */
+.dark {
+  --brand-primary: #60A5FA;
+  --brand-primary-hover: #93C5FD;
+  --brand-primary-soft: rgba(96, 165, 250, 0.14);
+
+  --bg-canvas: #0B0F17;
+  --bg-surface: #121824;
+  --bg-subtle: #1A2233;
+  --border-default: #263147;
+  --text-primary: #F1F5F9;
+  --text-secondary: #94A3B8;
+
+  --sev-critical-bg: rgba(153, 27, 27, 0.28);
+  --sev-critical-fg: #FCA5A5;
+  --sev-high-bg: rgba(194, 65, 12, 0.25);
+  --sev-high-fg: #FDBA74;
+  --sev-medium-bg: rgba(146, 64, 14, 0.28);
+  --sev-medium-fg: #FDE047;
+  --sev-low-bg: rgba(3, 105, 161, 0.26);
+  --sev-low-fg: #7DD3FC;
+  --sev-info-bg: rgba(71, 85, 105, 0.3);
+  --sev-info-fg: #CBD5E1;
+}
+
+@layer base {
+  html {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .font-mono-audit {
+    font-family: var(--font-jetbrains-mono), "JetBrains Mono", Consolas, monospace;
+    direction: ltr;
+    unicode-bidi: isolate;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* ==========================================================================
+ * Print & Air-Gapped Playwright PDF Rules (@page + @media print)
+ * Forces Light Print Tokens, A4 Pagination, and Zero Animations
+ * ========================================================================== */
+@page {
+  size: A4 portrait;
+  margin: 18mm 14mm 18mm 14mm;
+
+  @top-left {
+    content: attr(data-report-title);
+    font-size: 8pt;
+    color: #475569;
+  }
+
+  @top-right {
+    content: attr(data-classification);
+    font-size: 8pt;
+    font-weight: 700;
+    color: #881337;
+  }
+
+  @bottom-left {
+    content: "VulnOps Audit Report";
+    font-size: 8pt;
+    color: #475569;
+  }
+
+  @bottom-right {
+    content: counter(page) " / " counter(pages);
+    font-size: 8pt;
+    font-variant-numeric: tabular-nums;
+    color: #475569;
+  }
+}
+
+@page :first {
+  @top-left { content: none; }
+  @top-right { content: none; }
+  @bottom-left { content: none; }
+  @bottom-right { content: none; }
+}
+
+@media print {
+  /* Force Light Print Theme even if user enabled Pentester Dark Mode */
+  :root,
+  .dark {
+    --brand-primary: #1E3A5F !important;
+    --brand-primary-hover: #152944 !important;
+    --brand-primary-soft: #EFF6FF !important;
+    --bg-canvas: #FFFFFF !important;
+    --bg-surface: #FFFFFF !important;
+    --bg-subtle: #EEF1F5 !important;
+    --border-default: #DCE2EA !important;
+    --text-primary: #0F172A !important;
+    --text-secondary: #475569 !important;
+    --sev-critical-fg: #991B1B !important;
+    --sev-critical-bg: #FEE2E2 !important;
+    --sev-high-fg: #C2410C !important;
+    --sev-high-bg: #FFEDD5 !important;
+    --sev-medium-fg: #92400E !important;
+    --sev-medium-bg: #FEF3C7 !important;
+    --sev-low-fg: #0369A1 !important;
+    --sev-low-bg: #E0F2FE !important;
+    --sev-info-fg: #475569 !important;
+    --sev-info-bg: #F1F5F9 !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  html,
+  body {
+    background: #FFFFFF !important;
+    color: #0F172A !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .report-sheet {
+    max-width: none !important;
+    box-shadow: none !important;
+    border: none !important;
+    padding: 0 !important;
+  }
+
+  .report-cover {
+    break-after: page;
+    page-break-after: always;
+  }
+
+  h1, h2, h3, h4 {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .finding-card,
+  .evidence-block,
+  .kpi-grid,
+  .chart-card,
+  figure,
+  tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  thead {
+    display: table-header-group;
+  }
+}

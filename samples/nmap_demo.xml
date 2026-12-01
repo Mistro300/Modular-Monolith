@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<nmaprun scanner="nmap" args="nmap -sV --script ssl-enum-ciphers -oX nmap_demo.xml 203.0.113.42" start="1795856400" version="7.95">
+  <host starttime="1795856400" endtime="1795856412">
+    <status state="up" reason="syn-ack"/>
+    <address addr="203.0.113.42" addrtype="ipv4"/>
+    <hostnames>
+      <hostname name="edge.fintrust.example" type="PTR"/>
+    </hostnames>
+    <ports>
+      <port protocol="tcp" portid="80">
+        <state state="open" reason="syn-ack"/>
+        <service name="http" product="nginx" version="1.24.0"/>
+      </port>
+      <port protocol="tcp" portid="443">
+        <state state="open" reason="syn-ack"/>
+        <service name="https" product="nginx" version="1.24.0" tunnel="ssl"/>
+        <script id="ssl-enum-ciphers" output="TLSv1.1: ciphers: TLS_ECDHE_RSA_WITH_AES_128_CBC_SHA - least strength: C; TLSv1.2: least strength: A"/>
+      </port>
+      <port protocol="tcp" portid="8443">
+        <state state="open" reason="syn-ack"/>
+        <service name="https-alt" product="FinTrust API Gateway" version="2.14"/>
+      </port>
+    </ports>
+  </host>
+</nmaprun>
