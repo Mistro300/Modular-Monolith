@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
-import { Maximize2, Search, X } from 'lucide-react';
+import { Clock, Maximize2, Search, ShieldCheck, X } from 'lucide-react';
 import type * as echarts from 'echarts';
 import { EChartBox } from '@/components/charts/EChartBox';
 import {
@@ -87,6 +87,13 @@ export function ReportDocumentSheet({
   const shortTerm = visibleFindings.filter((f) => f.remediationHorizon === 'SHORT_TERM');
   const longTerm = visibleFindings.filter((f) => f.remediationHorizon === 'LONG_TERM');
 
+  const totalCount =
+    payload.summaryCounts.CRITICAL +
+    payload.summaryCounts.HIGH +
+    payload.summaryCounts.MEDIUM +
+    payload.summaryCounts.LOW +
+    payload.summaryCounts.INFO;
+
   const severityBarOption = useMemo<echarts.EChartsOption>(
     () => ({
       grid: { left: 40, right: 16, top: 14, bottom: 28 },
@@ -96,12 +103,13 @@ export function ReportDocumentSheet({
         {
           type: 'bar',
           barWidth: 34,
+          itemStyle: { borderRadius: [6, 6, 0, 0] },
           data: [
             { value: payload.summaryCounts.CRITICAL, itemStyle: { color: '#991B1B' } },
-            { value: payload.summaryCounts.HIGH, itemStyle: { color: '#C2410C' } },
-            { value: payload.summaryCounts.MEDIUM, itemStyle: { color: '#D97706' } },
-            { value: payload.summaryCounts.LOW, itemStyle: { color: '#0369A1' } },
-            { value: payload.summaryCounts.INFO, itemStyle: { color: '#64748B' } },
+            { value: payload.summaryCounts.HIGH, itemStyle: { color: '#EA580C' } },
+            { value: payload.summaryCounts.MEDIUM, itemStyle: { color: '#EAB308' } },
+            { value: payload.summaryCounts.LOW, itemStyle: { color: '#22C55E' } },
+            { value: payload.summaryCounts.INFO, itemStyle: { color: '#2563EB' } },
           ],
         },
       ],
@@ -112,355 +120,459 @@ export function ReportDocumentSheet({
   const showExecutive = viewMode === 'FULL' || viewMode === 'EXECUTIVE';
   const showTechnical = viewMode === 'FULL' || viewMode === 'TECHNICAL';
 
+  const kpiTiles = [
+    {
+      ar: 'حرج',
+      en: 'CRITICAL',
+      val: payload.summaryCounts.CRITICAL,
+      bg: 'bg-[#991B1B]',
+      barColor: '#991B1B',
+    },
+    {
+      ar: 'عالي',
+      en: 'HIGH',
+      val: payload.summaryCounts.HIGH,
+      bg: 'bg-[#EA580C]',
+      barColor: '#EA580C',
+    },
+    {
+      ar: 'متوسط',
+      en: 'MEDIUM',
+      val: payload.summaryCounts.MEDIUM,
+      bg: 'bg-[#EAB308]',
+      barColor: '#EAB308',
+    },
+    {
+      ar: 'منخفض',
+      en: 'LOW',
+      val: payload.summaryCounts.LOW,
+      bg: 'bg-[#22C55E]',
+      barColor: '#22C55E',
+    },
+    {
+      ar: 'معلومات',
+      en: 'INFO',
+      val: payload.summaryCounts.INFO,
+      bg: 'bg-[#2563EB]',
+      barColor: '#2563EB',
+    },
+  ];
+
   return (
     <div
       data-report-title={payload.assessmentTitle}
       data-classification={payload.classification}
-      className="report-sheet mx-auto max-w-[900px] space-y-8 rounded-xl border border-border bg-surface p-8 text-ink-primary shadow-sm"
+      className="report-sheet mx-auto max-w-[900px] overflow-hidden rounded-2xl border border-border bg-surface text-ink-primary shadow-card"
     >
-      {/* 1. COVER & DOCUMENT CONTROL */}
-      <section className="report-cover space-y-6 border-b-2 border-brand pb-8">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="font-mono-audit text-xs font-bold uppercase tracking-widest text-brand">
-            VULNOPS AUDIT · OFFICIAL SECURITY REPORT
-          </span>
-          <ClassificationBadge level={payload.classification} />
+      {/* 1. DARK EXECUTIVE COVER BANNER & METADATA STRIP (Image 7) */}
+      <section className="report-cover">
+        {/* Top Glowing Cyan Accent Bar */}
+        <div className="h-1.5 w-full bg-gradient-to-r from-[#0D9488] via-[#22D3EE] to-[#0284C7]" />
+
+        {/* Deep Midnight Navy Header Banner */}
+        <div className="bg-gradient-to-br from-[#081224] via-[#0D1C36] to-[#0B1528] px-7 py-6 text-white">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="min-w-0 flex-1">
+              <p className="font-mono-audit text-[10px] font-bold uppercase tracking-widest text-cyan-300/90">
+                VULNOPS AUDIT ·{' '}
+                {viewMode === 'EXECUTIVE'
+                  ? 'EXECUTIVE SUMMARY REPORT'
+                  : viewMode === 'TECHNICAL'
+                    ? 'TECHNICAL FINDINGS REPORT'
+                    : 'OFFICIAL SECURITY ASSESSMENT REPORT'}
+              </p>
+              <h1 className="mt-1.5 font-display text-xl font-extrabold leading-snug text-white sm:text-2xl">
+                {payload.assessmentTitle}
+              </h1>
+            </div>
+            <ClassificationBadge level={payload.classification} />
+          </div>
         </div>
 
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-ink-secondary">
-            {viewMode === 'EXECUTIVE'
-              ? 'Executive Summary Report'
-              : viewMode === 'TECHNICAL'
-                ? 'Technical Findings Report'
-                : 'Executive & Technical Vulnerability Assessment Report'}
-          </p>
-          <h1 className="mt-2 font-display text-3xl font-extrabold leading-tight text-ink-primary">
-            {payload.assessmentTitle}
-          </h1>
-          <p className="mt-2 text-base font-semibold text-brand">
-            Prepared for: {payload.organizationName}
-          </p>
-        </div>
-
-        <div className="grid grid-cols-2 gap-3 rounded-lg border border-border bg-canvas/70 p-4 text-xs md:grid-cols-4">
+        {/* Crisp Document Metadata Strip (Image 7) */}
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-border bg-subtle/60 px-7 py-3 text-xs">
           <div>
-            <div className="text-[10px] font-semibold uppercase text-ink-secondary">Version</div>
-            <div className="mt-0.5 font-mono-audit font-bold">{payload.versionLabel}</div>
+            <span className="font-semibold text-ink-secondary">العميل: </span>
+            <span className="font-bold text-ink-primary">{payload.organizationName}</span>
           </div>
           <div>
-            <div className="text-[10px] font-semibold uppercase text-ink-secondary">Methodology</div>
-            <div className="mt-0.5 font-mono-audit font-bold">{payload.methodology}</div>
+            <span className="font-semibold text-ink-secondary">المنهجية: </span>
+            <span className="font-mono-audit font-bold text-ink-primary">{payload.methodology}</span>
           </div>
           <div>
-            <div className="text-[10px] font-semibold uppercase text-ink-secondary">Period</div>
-            <div className="mt-0.5 font-mono-audit">
+            <span className="font-semibold text-ink-secondary">الإصدار: </span>
+            <span className="font-mono-audit font-bold text-ink-primary">{payload.versionLabel}</span>
+          </div>
+          <div>
+            <span className="font-semibold text-ink-secondary">الفترة: </span>
+            <span className="font-mono-audit text-ink-primary">
               {payload.startDate.slice(0, 10)}
               {payload.endDate ? ` → ${payload.endDate.slice(0, 10)}` : ''}
-            </div>
-          </div>
-          <div>
-            <div className="text-[10px] font-semibold uppercase text-ink-secondary">Generated</div>
-            <div className="mt-0.5 font-mono-audit">{payload.generatedAt.slice(0, 10)}</div>
-          </div>
-          <div className="col-span-2 border-t border-border pt-2.5 md:col-span-4">
-            <span className="font-semibold text-ink-secondary">Assessment Team: </span>
-            <span>
-              {payload.team.map((m) => `${m.name} (${m.role})`).join(' · ') || 'AppSec Audit Team'}
             </span>
+          </div>
+          <div className="w-full border-t border-border/70 pt-2 text-[11px] text-ink-secondary">
+            <strong className="text-ink-primary">فريق التقييم: </strong>
+            {payload.team.map((m) => `${m.name} (${m.role})`).join(' · ') || 'AppSec Audit Team'}
+            <span className="mx-2">·</span>
+            <span className="font-mono-audit">Generated {payload.generatedAt.slice(0, 10)}</span>
           </div>
         </div>
       </section>
 
-      {/* 2. EXECUTIVE SUMMARY & REMEDIATION ROADMAP */}
-      {showExecutive && (
-        <section className="space-y-6">
-          <div>
-            <h2 className="border-b border-border pb-2 font-display text-lg font-bold text-brand">
-              1. Executive Summary
-            </h2>
-            <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-ink-primary">
-              {payload.executiveSummary}
-            </p>
-          </div>
-
-          <div className="kpi-grid grid grid-cols-2 gap-3 md:grid-cols-5">
-            {[
-              { label: 'Critical', val: payload.summaryCounts.CRITICAL, cls: 'bg-severity-criticalSolidBg text-severity-criticalSolidFg' },
-              { label: 'High', val: payload.summaryCounts.HIGH, cls: 'bg-severity-highBg text-severity-highFg' },
-              { label: 'Medium', val: payload.summaryCounts.MEDIUM, cls: 'bg-severity-mediumBg text-severity-mediumFg' },
-              { label: 'Low', val: payload.summaryCounts.LOW, cls: 'bg-severity-lowBg text-severity-lowFg' },
-              { label: 'Info', val: payload.summaryCounts.INFO, cls: 'bg-severity-infoBg text-severity-infoFg' },
-            ].map((k) => (
-              <div key={k.label} className={`rounded-lg p-3 text-center ${k.cls}`}>
-                <div className="text-[10px] font-bold uppercase">{k.label}</div>
-                <div className="font-mono-audit text-2xl font-extrabold">{k.val}</div>
-              </div>
-            ))}
-          </div>
-
-          <div className="chart-card rounded-lg border border-border bg-canvas/50 p-4">
-            <div className="mb-1 text-xs font-bold text-ink-primary">
-              Severity Distribution Overview (Print-Safe Vector Chart)
+      {/* BODY CONTENT */}
+      <div className="space-y-8 p-7">
+        {/* 2. EXECUTIVE SUMMARY & 5 SOLID KPI TILES (Image 7) */}
+        {showExecutive && (
+          <section className="space-y-6">
+            <div>
+              <h2 className="font-display text-lg font-extrabold text-ink-primary">
+                1. الملخص التنفيذي · Executive Summary
+              </h2>
+              <p className="mt-2.5 whitespace-pre-wrap text-sm leading-relaxed text-ink-secondary">
+                {payload.executiveSummary}
+              </p>
             </div>
-            <EChartBox option={severityBarOption} height={190} printSafe />
-          </div>
 
-          {/* Remediation Roadmap */}
-          <div className="space-y-3">
-            <h2 className="border-b border-border pb-2 font-display text-lg font-bold text-brand">
-              2. Prioritized Remediation Roadmap
-            </h2>
-            <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-              {[
-                {
-                  title: 'Immediate (24–72 Hours)',
-                  border: 'border-s-4 border-s-[#991B1B]',
-                  list: immediate,
-                },
-                {
-                  title: 'Short-Term (1–4 Weeks)',
-                  border: 'border-s-4 border-s-[#D97706]',
-                  list: shortTerm,
-                },
-                {
-                  title: 'Long-Term Hardening',
-                  border: 'border-s-4 border-s-[#0369A1]',
-                  list: longTerm,
-                },
-              ].map((bucket) => (
-                <div
-                  key={bucket.title}
-                  className={`rounded-md border border-border bg-canvas/50 p-3.5 ${bucket.border}`}
-                >
-                  <div className="text-xs font-bold text-ink-primary">{bucket.title}</div>
-                  {bucket.list.length === 0 ? (
-                    <p className="mt-1.5 text-xs text-ink-secondary">No items in this horizon.</p>
-                  ) : (
-                    <ul className="mt-2 space-y-1 text-xs">
-                      {bucket.list.map((f) => (
-                        <li key={f.findingCode}>
-                          <a
-                            href={`#finding-${f.findingCode}`}
-                            className="font-mono-audit font-bold text-brand hover:underline"
+            {/* 5 Vibrant Solid Severity KPI Tiles (Image 7) */}
+            <div className="space-y-2.5">
+              <div className="kpi-grid grid grid-cols-2 gap-3 sm:grid-cols-5">
+                {kpiTiles.map((k) => (
+                  <div
+                    key={k.en}
+                    className={`rounded-xl px-3 py-4 text-center text-white shadow-sm ${k.bg}`}
+                  >
+                    <div className="text-sm font-bold">{k.ar}</div>
+                    <div className="mt-1 font-mono-audit text-xs font-extrabold tracking-wide opacity-95">
+                      {k.en} {k.val}
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* 5-Segment Severity Distribution Indicator Bar (Image 7) */}
+              <div className="space-y-1.5 pt-1">
+                <div className="flex items-center justify-between text-[11px] font-semibold text-ink-secondary">
+                  <span>توزيع الخطورة · Severity distribution</span>
+                  <span className="font-mono-audit">KPI indicator ({totalCount} total)</span>
+                </div>
+                <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-subtle">
+                  {kpiTiles.map((seg) => {
+                    const pct = totalCount > 0 ? (seg.val / totalCount) * 100 : 20;
+                    if (totalCount > 0 && seg.val === 0) return null;
+                    return (
+                      <div
+                        key={seg.en}
+                        style={{ width: `${pct}%`, backgroundColor: seg.barColor }}
+                        className="h-full border-e border-white/40 last:border-e-0"
+                        title={`${seg.en}: ${seg.val}`}
+                      />
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+
+            {/* Print-Safe Vector Chart */}
+            <div className="chart-card rounded-2xl border border-border bg-canvas/50 p-4">
+              <div className="mb-1 text-xs font-bold text-ink-primary">
+                مخطط توزيع درجات الخطورة · Severity Distribution Vector Chart
+              </div>
+              <EChartBox option={severityBarOption} height={185} printSafe />
+            </div>
+
+            {/* 2. PRIORITIZED REMEDIATION ROADMAP (Image 7) */}
+            <div className="space-y-3">
+              <h2 className="font-display text-lg font-extrabold text-ink-primary">
+                2. خارطة طريق المعالجة · Prioritized Roadmap
+              </h2>
+              <div className="grid grid-cols-1 gap-3.5 md:grid-cols-3">
+                {[
+                  {
+                    arTitle: 'فوري (24-72 ساعة)',
+                    enTitle: 'Immediate (24-72h)',
+                    iconBg: 'from-[#991B1B] to-[#E11D48]',
+                    Icon: Clock,
+                    list: immediate,
+                  },
+                  {
+                    arTitle: 'قصير المدى (1-4 أسابيع)',
+                    enTitle: 'Short-Term (1-4 weeks)',
+                    iconBg: 'from-[#EA580C] to-[#F59E0B]',
+                    Icon: Clock,
+                    list: shortTerm,
+                  },
+                  {
+                    arTitle: 'تحصين طويل المدى',
+                    enTitle: 'Long-Term Hardening',
+                    iconBg: 'from-[#0284C7] to-[#2563EB]',
+                    Icon: ShieldCheck,
+                    list: longTerm,
+                  },
+                ].map((bucket) => {
+                  const Icon = bucket.Icon;
+                  return (
+                    <div
+                      key={bucket.enTitle}
+                      className="overflow-hidden rounded-xl border border-border bg-surface shadow-xs"
+                    >
+                      <div className="border-b border-border bg-subtle/70 px-3 py-1.5 text-center font-mono-audit text-[11px] font-bold text-ink-secondary">
+                        Horizon
+                      </div>
+                      <div className="p-4">
+                        <div className="flex items-center justify-between gap-3">
+                          <div>
+                            <div className="text-xs font-extrabold text-ink-primary">
+                              {bucket.arTitle}
+                            </div>
+                            <div className="mt-0.5 text-[11px] font-medium text-ink-secondary">
+                              {bucket.enTitle}
+                            </div>
+                          </div>
+                          <div
+                            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br ${bucket.iconBg} text-white shadow-sm`}
                           >
+                            <Icon className="h-5 w-5" />
+                          </div>
+                        </div>
+
+                        {bucket.list.length === 0 ? (
+                          <p className="mt-3 border-t border-border/70 pt-2.5 text-[11px] text-ink-secondary">
+                            لا توجد ثغرات في هذه المرحلة.
+                          </p>
+                        ) : (
+                          <ul className="mt-3 space-y-1.5 border-t border-border/70 pt-2.5 text-xs">
+                            {bucket.list.map((f) => (
+                              <li key={f.findingCode} className="leading-snug">
+                                <a
+                                  href={`#finding-${f.findingCode}`}
+                                  className="font-mono-audit font-bold text-brand hover:underline"
+                                >
+                                  {f.findingCode}
+                                </a>{' '}
+                                <span className="text-ink-primary">— {f.title}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* 3. FINDINGS SUMMARY TABLE */}
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2">
+                <h2 className="font-display text-lg font-extrabold text-ink-primary">
+                  3. جدول ملخص الثغرات · Findings Summary ({visibleFindings.length})
+                </h2>
+                <div className="no-print relative w-64">
+                  <Search className="pointer-events-none absolute start-2.5 top-2 h-3.5 w-3.5 text-ink-secondary" />
+                  <input
+                    type="text"
+                    value={tableSearch}
+                    onChange={(e) => setTableSearch(e.target.value)}
+                    placeholder="تصفية سريعة للجدول..."
+                    className="w-full rounded-xl border border-border bg-canvas py-1.5 pe-2.5 ps-8 text-xs text-ink-primary focus:border-brand focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="overflow-x-auto rounded-xl border border-border">
+                <table className="w-full border-collapse text-start text-xs">
+                  <thead>
+                    <tr className="bg-[#0B1528] text-white">
+                      <th className="px-3.5 py-2.5 text-start font-bold">الكود</th>
+                      <th className="px-3.5 py-2.5 text-start font-bold">عنوان الثغرة</th>
+                      <th className="px-3.5 py-2.5 text-start font-bold">OWASP</th>
+                      <th className="px-3.5 py-2.5 text-start font-bold">CVSS</th>
+                      <th className="px-3.5 py-2.5 text-start font-bold">الحالة</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border">
+                    {visibleFindings.map((f) => (
+                      <tr key={f.findingCode} className="hover:bg-subtle/40">
+                        <td className="px-3.5 py-2.5 font-mono-audit font-bold text-brand">
+                          <a href={`#finding-${f.findingCode}`} className="hover:underline">
                             {f.findingCode}
-                          </a>{' '}
-                          <span className="text-ink-primary">— {f.title}</span>
+                          </a>
+                        </td>
+                        <td className="px-3.5 py-2.5 font-semibold text-ink-primary">{f.title}</td>
+                        <td className="px-3.5 py-2.5 font-mono-audit text-ink-secondary">
+                          {f.owaspCategory}
+                        </td>
+                        <td className="px-3.5 py-2.5">
+                          <SeverityBadge severity={f.severity} score={f.finalScore} />
+                        </td>
+                        <td className="px-3.5 py-2.5">
+                          <LifecycleBadge status={f.status} />
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* 4. TECHNICAL FINDINGS BREAKDOWN */}
+        {showTechnical && (
+          <section className="space-y-5">
+            <h2 className="border-b border-border pb-2 font-display text-lg font-extrabold text-ink-primary">
+              4. التحليل الفني التفصيلي للثغرات · Technical Findings Breakdown
+            </h2>
+
+            {visibleFindings.map((f) => (
+              <article
+                key={f.findingCode}
+                id={`finding-${f.findingCode}`}
+                className="finding-card space-y-3.5 rounded-2xl border border-border border-s-4 border-s-[#0D9488] bg-surface p-5 shadow-xs"
+              >
+                <div className="flex flex-wrap items-start justify-between gap-2 border-b border-border pb-3">
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2 font-mono-audit text-xs text-ink-secondary">
+                      <span className="font-bold text-brand">{f.findingCode}</span>
+                      <span>· {f.owaspCategory}</span>
+                      {f.cweId && <span>· {f.cweId}</span>}
+                    </div>
+                    <h3 className="mt-1 font-display text-base font-extrabold text-ink-primary">
+                      {f.title}
+                    </h3>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <LifecycleBadge status={f.status} />
+                    <SeverityBadge severity={f.severity} score={f.finalScore} />
+                  </div>
+                </div>
+
+                <div className="rounded-xl bg-subtle/80 px-3 py-2 font-mono-audit text-xs text-ink-primary">
+                  {f.cvssVector}
+                </div>
+
+                {f.affectedAssets.length > 0 && (
+                  <div className="text-xs">
+                    <strong className="text-brand">الأصول المتأثرة · Affected Assets:</strong>
+                    <ul className="mt-1 list-disc ps-5 font-mono-audit text-[11px] text-ink-secondary">
+                      {f.affectedAssets.map((a, idx) => (
+                        <li key={idx}>
+                          {a.identifier}
+                          {a.endpoint ? ` — ${a.endpoint}` : ''}
                         </li>
                       ))}
                     </ul>
-                  )}
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Findings Summary Table */}
-          <div className="space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2">
-              <h2 className="font-display text-lg font-bold text-brand">
-                3. Findings Summary Table ({visibleFindings.length})
-              </h2>
-              <div className="no-print relative w-64">
-                <Search className="pointer-events-none absolute start-2.5 top-2 h-3.5 w-3.5 text-ink-secondary" />
-                <input
-                  type="text"
-                  value={tableSearch}
-                  onChange={(e) => setTableSearch(e.target.value)}
-                  placeholder="Quick filter table..."
-                  className="w-full rounded border border-border bg-canvas py-1 pe-2.5 ps-8 text-xs text-ink-primary"
-                />
-              </div>
-            </div>
-
-            <div className="overflow-x-auto rounded-lg border border-border">
-              <table className="w-full border-collapse text-start text-xs">
-                <thead>
-                  <tr className="bg-brand text-white">
-                    <th className="px-3 py-2 text-start font-semibold">Code</th>
-                    <th className="px-3 py-2 text-start font-semibold">Finding Title</th>
-                    <th className="px-3 py-2 text-start font-semibold">OWASP</th>
-                    <th className="px-3 py-2 text-start font-semibold">CVSS</th>
-                    <th className="px-3 py-2 text-start font-semibold">Status</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border">
-                  {visibleFindings.map((f) => (
-                    <tr key={f.findingCode} className="hover:bg-subtle/40">
-                      <td className="px-3 py-2 font-mono-audit font-bold text-brand">
-                        <a href={`#finding-${f.findingCode}`} className="hover:underline">
-                          {f.findingCode}
-                        </a>
-                      </td>
-                      <td className="px-3 py-2 font-semibold text-ink-primary">{f.title}</td>
-                      <td className="px-3 py-2 font-mono-audit text-ink-secondary">
-                        {f.owaspCategory}
-                      </td>
-                      <td className="px-3 py-2">
-                        <SeverityBadge severity={f.severity} score={f.finalScore} />
-                      </td>
-                      <td className="px-3 py-2">
-                        <LifecycleBadge status={f.status} />
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* 3. TECHNICAL FINDINGS BREAKDOWN */}
-      {showTechnical && (
-        <section className="space-y-5">
-          <h2 className="border-b border-border pb-2 font-display text-lg font-bold text-brand">
-            4. Technical Findings Breakdown
-          </h2>
-
-          {visibleFindings.map((f) => (
-            <article
-              key={f.findingCode}
-              id={`finding-${f.findingCode}`}
-              className="finding-card space-y-3.5 rounded-lg border border-border border-s-4 border-s-brand bg-surface p-5"
-            >
-              <div className="flex flex-wrap items-start justify-between gap-2 border-b border-border pb-3">
-                <div>
-                  <div className="flex flex-wrap items-center gap-2 font-mono-audit text-xs text-ink-secondary">
-                    <span className="font-bold text-brand">{f.findingCode}</span>
-                    <span>· {f.owaspCategory}</span>
-                    {f.cweId && <span>· {f.cweId}</span>}
                   </div>
-                  <h3 className="mt-1 font-display text-base font-bold text-ink-primary">
-                    {f.title}
-                  </h3>
+                )}
+
+                <div className="space-y-1 text-xs leading-relaxed">
+                  <div className="font-bold text-brand">الوصف الفني · Technical Description</div>
+                  <p className="whitespace-pre-wrap text-ink-primary">{f.description}</p>
                 </div>
-                <div className="flex items-center gap-2">
-                  <LifecycleBadge status={f.status} />
-                  <SeverityBadge severity={f.severity} score={f.finalScore} />
+
+                <div className="space-y-1 text-xs leading-relaxed">
+                  <div className="font-bold text-brand">أثر الأعمال · Business Impact</div>
+                  <p className="whitespace-pre-wrap text-ink-primary">{f.businessImpact}</p>
                 </div>
-              </div>
 
-              <div className="rounded bg-subtle/70 px-3 py-1.5 font-mono-audit text-xs text-ink-primary">
-                {f.cvssVector}
-              </div>
+                {includeRawPoc && f.evidences.length > 0 && (
+                  <div className="space-y-2.5 pt-1">
+                    <div className="text-xs font-bold text-brand">
+                      إثبات المفهوم والأدلة · Proof of Concept &amp; Evidence
+                    </div>
+                    {f.evidences.map((ev, idx) => (
+                      <div
+                        key={idx}
+                        className="evidence-block overflow-hidden rounded-xl border border-border bg-canvas/70"
+                      >
+                        <div className="flex items-center justify-between border-b border-border bg-subtle/60 px-3 py-2 text-[11px] font-semibold text-ink-secondary">
+                          <span>
+                            #{idx + 1} · {ev.caption || ev.type}
+                          </span>
+                          <div className="flex items-center gap-2">
+                            {ev.isRedacted && (
+                              <span className="rounded-full bg-[#0D9488]/15 px-2 py-0.5 text-[10px] font-bold text-[#0F766E] dark:text-teal-300">
+                                True Redacted
+                              </span>
+                            )}
+                            {ev.exifStripped && (
+                              <span className="rounded-full bg-lifecycle-resolvedBg px-2 py-0.5 text-[10px] font-bold text-lifecycle-resolvedFg">
+                                ✓ EXIF Stripped
+                              </span>
+                            )}
+                          </div>
+                        </div>
 
-              {f.affectedAssets.length > 0 && (
-                <div className="text-xs">
-                  <strong className="text-brand">Affected Assets:</strong>
-                  <ul className="mt-1 list-disc ps-5 font-mono-audit text-[11px] text-ink-secondary">
-                    {f.affectedAssets.map((a, idx) => (
-                      <li key={idx}>
-                        {a.identifier}
-                        {a.endpoint ? ` — ${a.endpoint}` : ''}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-
-              <div className="space-y-1 text-xs leading-relaxed">
-                <div className="font-bold text-brand">Technical Description</div>
-                <p className="whitespace-pre-wrap text-ink-primary">{f.description}</p>
-              </div>
-
-              <div className="space-y-1 text-xs leading-relaxed">
-                <div className="font-bold text-brand">Business Impact</div>
-                <p className="whitespace-pre-wrap text-ink-primary">{f.businessImpact}</p>
-              </div>
-
-              {includeRawPoc && f.evidences.length > 0 && (
-                <div className="space-y-2.5 pt-1">
-                  <div className="text-xs font-bold text-brand">Proof of Concept &amp; Evidence</div>
-                  {f.evidences.map((ev, idx) => (
-                    <div
-                      key={idx}
-                      className="evidence-block rounded-md border border-border bg-canvas/70 p-3"
-                    >
-                      <div className="mb-1.5 flex items-center justify-between text-[11px] font-semibold text-ink-secondary">
-                        <span>
-                          #{idx + 1} · {ev.caption || ev.type}
-                        </span>
-                        <div className="flex items-center gap-2">
-                          {ev.isRedacted && (
-                            <span className="rounded bg-doc-tlpAmberBg px-1.5 py-0.5 text-[10px] text-doc-tlpAmberFg">
-                              True Redacted
-                            </span>
-                          )}
-                          {ev.exifStripped && (
-                            <span className="rounded bg-lifecycle-resolvedBg px-1.5 py-0.5 text-[10px] text-lifecycle-resolvedFg">
-                              ✓ EXIF Stripped
-                            </span>
+                        <div className="p-3">
+                          {ev.type === 'SCREENSHOT' && ev.dataUri ? (
+                            <div className="relative inline-block">
+                              <img
+                                src={ev.dataUri}
+                                alt={ev.caption || 'Evidence screenshot'}
+                                className="max-h-72 rounded-lg border border-border object-contain"
+                              />
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setLightboxImg({
+                                    src: ev.dataUri!,
+                                    caption: ev.caption || 'Evidence Screenshot',
+                                  })
+                                }
+                                className="no-print absolute bottom-2 end-2 inline-flex items-center gap-1 rounded-lg bg-black/75 px-2.5 py-1 text-[10px] font-semibold text-white hover:bg-black"
+                              >
+                                <Maximize2 className="h-3 w-3" /> تكبير
+                              </button>
+                            </div>
+                          ) : (
+                            <pre className="overflow-x-auto whitespace-pre-wrap rounded-xl bg-[#091221] p-3 font-mono-audit text-[11px] leading-relaxed text-slate-100">
+                              {ev.contentText}
+                            </pre>
                           )}
                         </div>
                       </div>
+                    ))}
+                  </div>
+                )}
 
-                      {ev.type === 'SCREENSHOT' && ev.dataUri ? (
-                        <div className="relative inline-block">
-                          <img
-                            src={ev.dataUri}
-                            alt={ev.caption || 'Evidence screenshot'}
-                            className="max-h-72 rounded border border-border object-contain"
-                          />
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setLightboxImg({
-                                src: ev.dataUri!,
-                                caption: ev.caption || 'Evidence Screenshot',
-                              })
-                            }
-                            className="no-print absolute bottom-2 end-2 inline-flex items-center gap-1 rounded bg-black/70 px-2 py-1 text-[10px] font-semibold text-white hover:bg-black"
-                          >
-                            <Maximize2 className="h-3 w-3" /> Zoom
-                          </button>
-                        </div>
-                      ) : (
-                        <pre className="overflow-x-auto whitespace-pre-wrap rounded bg-surface p-2.5 font-mono-audit text-[11px] text-ink-primary">
-                          {ev.contentText}
-                        </pre>
-                      )}
-                    </div>
-                  ))}
+                <div className="border-t border-dashed border-border pt-3 text-xs leading-relaxed">
+                  <div className="font-bold text-lifecycle-resolvedFg">
+                    التوصية والمعالجة · Recommended Remediation
+                  </div>
+                  <p className="mt-1 whitespace-pre-wrap text-ink-primary">{f.remediation}</p>
                 </div>
-              )}
+              </article>
+            ))}
+          </section>
+        )}
 
-              <div className="border-t border-dashed border-border pt-3 text-xs leading-relaxed">
-                <div className="font-bold text-lifecycle-resolvedFg">Recommended Remediation</div>
-                <p className="mt-1 whitespace-pre-wrap text-ink-primary">{f.remediation}</p>
-              </div>
-            </article>
-          ))}
+        {/* 5. TECHNICAL APPENDIX */}
+        <section className="space-y-3 border-t border-border pt-6 text-xs">
+          <h2 className="font-display text-base font-extrabold text-ink-primary">
+            5. الملحق الفني — النطاق ومرجع تصنيف CVSS v3.1
+          </h2>
+          <p className="text-ink-primary">
+            <strong>نطاق التقييم · Scope:</strong> {payload.scopeSummary}
+          </p>
+          <div className="flex flex-wrap gap-2 pt-1 font-mono-audit text-[11px]">
+            <span className="rounded-full bg-[#991B1B] px-2.5 py-0.5 font-bold text-white">
+              9.0–10.0 Critical
+            </span>
+            <span className="rounded-full bg-[#EA580C] px-2.5 py-0.5 font-bold text-white">
+              7.0–8.9 High
+            </span>
+            <span className="rounded-full bg-[#EAB308] px-2.5 py-0.5 font-bold text-white">
+              4.0–6.9 Medium
+            </span>
+            <span className="rounded-full bg-[#22C55E] px-2.5 py-0.5 font-bold text-white">
+              0.1–3.9 Low
+            </span>
+            <span className="rounded-full bg-[#2563EB] px-2.5 py-0.5 font-bold text-white">
+              0.0 Info
+            </span>
+          </div>
         </section>
-      )}
-
-      {/* 4. TECHNICAL APPENDIX */}
-      <section className="space-y-3 border-t border-border pt-6 text-xs">
-        <h2 className="font-display text-base font-bold text-brand">
-          5. Technical Appendix — Scope &amp; CVSS v3.1 Rating Reference
-        </h2>
-        <p className="text-ink-primary">
-          <strong>Assessment Scope:</strong> {payload.scopeSummary}
-        </p>
-        <div className="flex flex-wrap gap-2 pt-1 font-mono-audit text-[11px]">
-          <span className="rounded bg-severity-criticalSolidBg px-2 py-0.5 text-severity-criticalSolidFg">
-            9.0–10.0 Critical
-          </span>
-          <span className="rounded bg-severity-highBg px-2 py-0.5 text-severity-highFg">
-            7.0–8.9 High
-          </span>
-          <span className="rounded bg-severity-mediumBg px-2 py-0.5 text-severity-mediumFg">
-            4.0–6.9 Medium
-          </span>
-          <span className="rounded bg-severity-lowBg px-2 py-0.5 text-severity-lowFg">
-            0.1–3.9 Low
-          </span>
-          <span className="rounded bg-severity-infoBg px-2 py-0.5 text-severity-infoFg">
-            0.0 Info
-          </span>
-        </div>
-      </section>
+      </div>
 
       {/* Lightbox Modal (Web Only) */}
       {lightboxImg && (
@@ -470,14 +582,14 @@ export function ReportDocumentSheet({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="max-h-[90vh] max-w-4xl overflow-hidden rounded-xl bg-surface p-4 shadow-2xl"
+            className="max-h-[90vh] max-w-4xl overflow-hidden rounded-2xl bg-surface p-4 shadow-2xl"
           >
             <div className="mb-2 flex items-center justify-between">
               <span className="text-xs font-semibold text-ink-primary">{lightboxImg.caption}</span>
               <button
                 type="button"
                 onClick={() => setLightboxImg(null)}
-                className="rounded p-1 text-ink-secondary hover:bg-subtle"
+                className="rounded-lg p-1 text-ink-secondary hover:bg-subtle"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -485,7 +597,7 @@ export function ReportDocumentSheet({
             <img
               src={lightboxImg.src}
               alt={lightboxImg.caption}
-              className="max-h-[80vh] w-auto rounded object-contain"
+              className="max-h-[80vh] w-auto rounded-lg object-contain"
             />
           </div>
         </div>

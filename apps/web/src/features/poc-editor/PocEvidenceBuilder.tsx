@@ -59,10 +59,10 @@ export function PocEvidenceBuilder({
 
   function addBlock(type: Exclude<EvidenceBlockType, 'SCREENSHOT'>) {
     const defaultCaptions: Record<Exclude<EvidenceBlockType, 'SCREENSHOT'>, string> = {
-      STEPS: 'Steps to Reproduce',
-      HTTP_REQUEST: 'HTTP Request Sample',
-      HTTP_RESPONSE: 'HTTP Response Sample',
-      LOG: 'Terminal / Tool Output',
+      STEPS: 'خطوات إعادة إنتاج الثغرة · Steps to Reproduce',
+      HTTP_REQUEST: 'طلب HTTP · HTTP Request Sample',
+      HTTP_RESPONSE: 'استجابة HTTP · HTTP Response Sample',
+      LOG: 'مخرجات الطرفية · Terminal Output',
     };
     onChange([
       ...items,
@@ -131,7 +131,7 @@ export function PocEvidenceBuilder({
   async function handleFileUpload(file: File) {
     setUploadError(null);
     if (!findingId) {
-      setUploadError('Save the finding draft first before uploading screenshots to MinIO.');
+      setUploadError('احفظ مسودة الثغرة أولاً قبل رفع لقطات الشاشة.');
       return;
     }
 
@@ -173,14 +173,15 @@ export function PocEvidenceBuilder({
   }
 
   return (
-    <div className="space-y-4 rounded-lg border border-border bg-surface p-4">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2.5">
+    <div className="space-y-4 rounded-2xl border border-border bg-surface p-5 shadow-card">
+      {/* Header & Pill Toolbar (Images 8 & 10) */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
         <div>
-          <h3 className="font-display text-sm font-bold text-ink-primary">
-            Structured PoC &amp; Evidence Builder
+          <h3 className="font-display text-sm font-extrabold text-ink-primary">
+            بناء إثبات المفهوم والأدلة · PoC &amp; Evidence Builder
           </h3>
           <p className="text-xs text-ink-secondary">
-            Steps, HTTP logs with True Redaction, and EXIF-stripped screenshots
+            خطوات الاستغلال وطلبات HTTP مع إخفاء الأسرار الحقيقي (True Redaction) ولقطات منزوعة EXIF
           </p>
         </div>
 
@@ -189,60 +190,145 @@ export function PocEvidenceBuilder({
             <button
               type="button"
               onClick={() => addBlock('STEPS')}
-              className="inline-flex items-center gap-1 rounded border border-border bg-canvas px-2.5 py-1 text-xs font-medium text-ink-primary hover:border-brand"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-subtle/70 px-3 py-1.5 text-xs font-bold text-ink-primary transition hover:border-brand hover:bg-brand-soft/60"
             >
-              <ListOrdered className="h-3.5 w-3.5 text-brand" />+ Steps
+              <ListOrdered className="h-3.5 w-3.5 text-brand-accent" />+ إضافة خطوات
             </button>
             <button
               type="button"
               onClick={() => addBlock('HTTP_REQUEST')}
-              className="inline-flex items-center gap-1 rounded border border-border bg-canvas px-2.5 py-1 text-xs font-medium text-ink-primary hover:border-brand"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-subtle/70 px-3 py-1.5 text-xs font-bold text-ink-primary transition hover:border-brand hover:bg-brand-soft/60"
             >
-              <FileCode2 className="h-3.5 w-3.5 text-brand" />+ HTTP Request
+              <FileCode2 className="h-3.5 w-3.5 text-brand-accent" />+ طلب HTTP
             </button>
             <button
               type="button"
               onClick={() => addBlock('HTTP_RESPONSE')}
-              className="inline-flex items-center gap-1 rounded border border-border bg-canvas px-2.5 py-1 text-xs font-medium text-ink-primary hover:border-brand"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-subtle/70 px-3 py-1.5 text-xs font-bold text-ink-primary transition hover:border-brand hover:bg-brand-soft/60"
             >
-              <FileCode2 className="h-3.5 w-3.5 text-brand" />+ HTTP Response
+              <FileCode2 className="h-3.5 w-3.5 text-brand-accent" />+ استجابة HTTP
             </button>
             <button
               type="button"
               onClick={() => addBlock('LOG')}
-              className="inline-flex items-center gap-1 rounded border border-border bg-canvas px-2.5 py-1 text-xs font-medium text-ink-primary hover:border-brand"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-subtle/70 px-3 py-1.5 text-xs font-bold text-ink-primary transition hover:border-brand hover:bg-brand-soft/60"
             >
-              <Terminal className="h-3.5 w-3.5 text-brand" />+ Terminal Output
+              <Terminal className="h-3.5 w-3.5 text-brand-accent" />+ مخرج الطرفية
             </button>
           </div>
         )}
       </div>
 
       {/* Existing Evidence Items */}
-      <div className="space-y-3">
+      <div className="space-y-3.5">
         {items.map((item, idx) => {
           const isCodeBlock =
             item.type === 'HTTP_REQUEST' ||
             item.type === 'HTTP_RESPONSE' ||
             item.type === 'LOG';
 
+          if (isCodeBlock) {
+            return (
+              <div
+                key={item.localId}
+                className="overflow-hidden rounded-2xl border border-slate-800 bg-[#091221] text-slate-100 shadow-md"
+              >
+                {/* Dark Terminal Bar (Images 8 & 10) */}
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-[#0D1A30] px-3.5 py-2">
+                  <div className="flex items-center gap-2">
+                    <span className="rounded-lg bg-slate-800/90 px-2.5 py-0.5 font-mono-audit text-[10px] font-bold text-cyan-300">
+                      Terminal · #{idx + 1} · {item.type}
+                    </span>
+                    {item.isRedacted && (
+                      <span className="inline-flex items-center gap-1 rounded-full border border-teal-400/40 bg-teal-500/20 px-2.5 py-0.5 text-[10px] font-bold text-teal-200 shadow-[0_0_12px_rgba(45,212,191,0.25)]">
+                        <EyeOff className="h-3 w-3" /> True Redacted
+                      </span>
+                    )}
+                  </div>
+
+                  {!disabled && (
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => handleRedactSelection(item)}
+                        title="حدد النص الحساس بالأسفل ثم اضغط لاستبداله نهائياً بـ [REDACTED]"
+                        className="inline-flex items-center gap-1 rounded-lg border border-amber-400/40 bg-amber-500/15 px-2.5 py-1 text-[11px] font-semibold text-amber-200 hover:bg-amber-500/25"
+                      >
+                        <EyeOff className="h-3 w-3" /> Redact Selection
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleAutoRedactHeaders(item)}
+                        className="inline-flex items-center gap-1 rounded-lg border border-teal-400/35 bg-teal-500/15 px-2.5 py-1 text-[11px] font-semibold text-teal-200 hover:bg-teal-500/25"
+                      >
+                        <ShieldCheck className="h-3 w-3" /> Auto-Redact Headers
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => moveItem(idx, -1)}
+                        disabled={idx === 0}
+                        className="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white disabled:opacity-40"
+                      >
+                        <ArrowUp className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => moveItem(idx, 1)}
+                        disabled={idx === items.length - 1}
+                        className="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white disabled:opacity-40"
+                      >
+                        <ArrowDown className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => removeItem(item)}
+                        className="rounded-lg p-1 text-rose-400 hover:bg-rose-500/20"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                <div className="space-y-2 p-3">
+                  <input
+                    type="text"
+                    disabled={disabled}
+                    value={item.caption}
+                    onChange={(e) => updateItem(item.localId, { caption: e.target.value })}
+                    placeholder="عنوان الدليل..."
+                    className="w-full rounded-lg border border-slate-800 bg-[#0D182C] px-3 py-1.5 text-xs font-medium text-slate-200 placeholder:text-slate-500 focus:border-cyan-400/60 focus:outline-none"
+                  />
+
+                  <textarea
+                    ref={(el) => {
+                      textareaRefs.current[item.localId] = el;
+                    }}
+                    disabled={disabled}
+                    rows={6}
+                    dir="ltr"
+                    value={item.contentText}
+                    onChange={(e) => updateItem(item.localId, { contentText: e.target.value })}
+                    placeholder={'GET /api/v1/resource HTTP/1.1\nHost: target.example\nAuthorization: Bearer [REDACTED]'}
+                    className="w-full rounded-xl border border-slate-800/80 bg-[#070E1B] p-3 font-mono-audit text-xs leading-relaxed text-cyan-100 placeholder:text-slate-600 focus:border-cyan-400/60 focus:outline-none"
+                  />
+                </div>
+              </div>
+            );
+          }
+
           return (
             <div
               key={item.localId}
-              className="rounded-md border border-border bg-canvas/60 p-3"
+              className="rounded-2xl border border-border bg-canvas/70 p-3.5"
             >
               <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <span className="rounded bg-subtle px-2 py-0.5 font-mono-audit text-[10px] font-bold text-ink-secondary">
+                  <span className="rounded-full bg-subtle px-2.5 py-0.5 font-mono-audit text-[10px] font-bold text-ink-secondary">
                     #{idx + 1} · {item.type}
                   </span>
-                  {item.isRedacted && (
-                    <span className="inline-flex items-center gap-1 rounded bg-doc-tlpAmberBg px-2 py-0.5 text-[10px] font-semibold text-doc-tlpAmberFg">
-                      <EyeOff className="h-3 w-3" /> True Redacted
-                    </span>
-                  )}
                   {item.exifStripped && (
-                    <span className="inline-flex items-center gap-1 rounded bg-lifecycle-resolvedBg px-2 py-0.5 text-[10px] font-semibold text-lifecycle-resolvedFg">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-lifecycle-resolvedBg px-2.5 py-0.5 text-[10px] font-bold text-lifecycle-resolvedFg">
                       <CheckCircle2 className="h-3 w-3" /> ✓ EXIF Stripped
                     </span>
                   )}
@@ -250,30 +336,11 @@ export function PocEvidenceBuilder({
 
                 {!disabled && (
                   <div className="flex items-center gap-1">
-                    {isCodeBlock && (
-                      <>
-                        <button
-                          type="button"
-                          onClick={() => handleRedactSelection(item)}
-                          title="Highlight sensitive text below, then click to permanently replace with [REDACTED]"
-                          className="inline-flex items-center gap-1 rounded border border-doc-tlpAmberFg/30 bg-doc-tlpAmberBg px-2 py-1 text-[11px] font-semibold text-doc-tlpAmberFg hover:opacity-90"
-                        >
-                          <EyeOff className="h-3 w-3" /> Redact Selection
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleAutoRedactHeaders(item)}
-                          className="inline-flex items-center gap-1 rounded border border-border bg-surface px-2 py-1 text-[11px] font-medium text-ink-secondary hover:border-brand hover:text-ink-primary"
-                        >
-                          <ShieldCheck className="h-3 w-3" /> Auto-Redact Headers
-                        </button>
-                      </>
-                    )}
                     <button
                       type="button"
                       onClick={() => moveItem(idx, -1)}
                       disabled={idx === 0}
-                      className="rounded p-1 text-ink-secondary hover:bg-subtle disabled:opacity-40"
+                      className="rounded-lg p-1 text-ink-secondary hover:bg-subtle disabled:opacity-40"
                     >
                       <ArrowUp className="h-3.5 w-3.5" />
                     </button>
@@ -281,14 +348,14 @@ export function PocEvidenceBuilder({
                       type="button"
                       onClick={() => moveItem(idx, 1)}
                       disabled={idx === items.length - 1}
-                      className="rounded p-1 text-ink-secondary hover:bg-subtle disabled:opacity-40"
+                      className="rounded-lg p-1 text-ink-secondary hover:bg-subtle disabled:opacity-40"
                     >
                       <ArrowDown className="h-3.5 w-3.5" />
                     </button>
                     <button
                       type="button"
                       onClick={() => removeItem(item)}
-                      className="rounded p-1 text-severity-criticalFg hover:bg-severity-criticalBg"
+                      className="rounded-lg p-1 text-severity-criticalFg hover:bg-severity-criticalBg"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
@@ -301,17 +368,17 @@ export function PocEvidenceBuilder({
                 disabled={disabled}
                 value={item.caption}
                 onChange={(e) => updateItem(item.localId, { caption: e.target.value })}
-                placeholder="Evidence caption..."
-                className="mb-2 w-full rounded border border-border bg-surface px-2.5 py-1 text-xs font-medium text-ink-primary focus:border-brand focus:outline-none"
+                placeholder="عنوان الدليل..."
+                className="mb-2 w-full rounded-xl border border-border bg-surface px-3 py-1.5 text-xs font-medium text-ink-primary focus:border-brand focus:outline-none"
               />
 
               {item.type === 'SCREENSHOT' ? (
-                <div className="overflow-hidden rounded border border-border bg-surface p-2">
+                <div className="overflow-hidden rounded-xl border border-border bg-surface p-2.5">
                   {item.signedUrl ? (
                     <img
                       src={item.signedUrl}
                       alt={item.caption}
-                      className="max-h-72 rounded object-contain"
+                      className="max-h-72 rounded-lg object-contain"
                     />
                   ) : (
                     <div className="py-8 text-center font-mono-audit text-xs text-ink-secondary">
@@ -325,18 +392,12 @@ export function PocEvidenceBuilder({
                     textareaRefs.current[item.localId] = el;
                   }}
                   disabled={disabled}
-                  rows={isCodeBlock ? 6 : 4}
-                  dir={isCodeBlock ? 'ltr' : 'auto'}
+                  rows={4}
+                  dir="auto"
                   value={item.contentText}
                   onChange={(e) => updateItem(item.localId, { contentText: e.target.value })}
-                  placeholder={
-                    isCodeBlock
-                      ? 'GET /api/v1/resource HTTP/1.1\nHost: target.example\nAuthorization: Bearer [REDACTED]'
-                      : '1. Authenticate with test account...\n2. Navigate to...'
-                  }
-                  className={`w-full rounded border border-border bg-surface p-2.5 text-xs text-ink-primary focus:border-brand focus:outline-none ${
-                    isCodeBlock ? 'font-mono-audit' : ''
-                  }`}
+                  placeholder={'1. Authenticate with test account...\n2. Navigate to...'}
+                  className="w-full rounded-xl border border-border bg-surface p-3 text-xs text-ink-primary focus:border-brand focus:outline-none"
                 />
               )}
             </div>
@@ -358,21 +419,21 @@ export function PocEvidenceBuilder({
             const file = e.dataTransfer.files?.[0];
             if (file) handleFileUpload(file);
           }}
-          className={`flex flex-col items-center justify-center rounded-lg border-2 border-dashed p-5 text-center transition ${
+          className={`flex flex-col items-center justify-center rounded-2xl border-2 border-dashed p-5 text-center transition ${
             dragActive
-              ? 'border-brand bg-brand-soft'
-              : 'border-border bg-canvas/50 hover:border-brand/60'
+              ? 'border-[#0D9488] bg-brand-soft/50 dark:border-cyan-400'
+              : 'border-border bg-canvas/50 hover:border-brand/50'
           }`}
         >
-          <ImagePlus className="mb-2 h-6 w-6 text-brand" />
-          <p className="text-xs font-semibold text-ink-primary">
-            Drag &amp; drop PoC Screenshot (PNG, JPEG, WebP — max 5 MB)
+          <ImagePlus className="mb-2 h-6 w-6 text-brand-accent" />
+          <p className="text-xs font-bold text-ink-primary">
+            اسحب وأفلت لقطة شاشة إثبات المفهوم (PNG, JPEG, WebP — حد أقصى 5 MB)
           </p>
           <p className="mt-0.5 text-[11px] text-ink-secondary">
-            Magic-byte verified · EXIF/GPS metadata stripped automatically before MinIO storage
+            تحقق Magic-byte · إزالة بيانات EXIF/GPS تلقائياً قبل التخزين
           </p>
-          <label className="mt-3 cursor-pointer rounded-md bg-brand px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-hover">
-            {uploading ? 'Stripping EXIF & Uploading...' : 'Select Screenshot'}
+          <label className="mt-3 cursor-pointer rounded-xl bg-[#0B182E] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#14284B] dark:bg-cyan-500 dark:text-[#071120]">
+            {uploading ? 'جاري إزالة EXIF والرفع...' : 'اختيار لقطة شاشة'}
             <input
               type="file"
               accept="image/png,image/jpeg,image/webp"
@@ -386,7 +447,7 @@ export function PocEvidenceBuilder({
             />
           </label>
           {uploadError && (
-            <p className="mt-2 text-xs font-medium text-severity-criticalFg">{uploadError}</p>
+            <p className="mt-2 text-xs font-semibold text-severity-criticalFg">{uploadError}</p>
           )}
         </div>
       )}

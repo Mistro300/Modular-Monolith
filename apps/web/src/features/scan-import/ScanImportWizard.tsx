@@ -4,14 +4,14 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
   AlertTriangle,
-  ArrowRight,
+  Check,
   CheckCircle2,
-  FileCode,
-  FileJson,
-  Radar,
-  ShieldCheck,
-  Upload,
+  CloudUpload,
+  Eye,
+  Flame,
+  Lock,
   XCircle,
+  Zap,
 } from 'lucide-react';
 import { ScanSourceTool, Severity, StagingTriageStatus } from '@vulnops/shared-types';
 import { SeverityBadge } from '@/components/ui/Badges';
@@ -53,31 +53,39 @@ const TOOL_CARDS: Array<{
   accept: string;
   formats: string;
   desc: string;
+  badgeGradient: string;
+  iconColor: string;
   icon: React.ComponentType<{ className?: string }>;
 }> = [
   {
-    tool: ScanSourceTool.NMAP,
-    name: 'Nmap XML',
-    accept: '.xml',
-    formats: 'XML (-oX)',
-    desc: 'Discovers hosts, open ports, services, and NSE script observations (e.g., ssl-enum-ciphers).',
-    icon: Radar,
+    tool: ScanSourceTool.OWASP_ZAP,
+    name: 'OWASP ZAP',
+    accept: '.json,.xml',
+    formats: 'JSON / XML',
+    desc: 'توحيد تنبيهات ZAP ودرجات الخطورة ومعرفات CWE وتصنيف OWASP Top 10:2021',
+    badgeGradient: 'from-[#1E3A8A] via-[#2563EB] to-[#38BDF8]',
+    iconColor: 'text-white',
+    icon: Zap,
   },
   {
     tool: ScanSourceTool.BURP,
     name: 'Burp Suite XML',
     accept: '.xml',
     formats: 'XML Export',
-    desc: 'Imports web issues, CWE mappings, and captured HTTP Request/Response PoCs with auto-redaction.',
-    icon: FileCode,
+    desc: 'استيراد ثغرات الويب ومعرفات CWE وطلبات HTTP مع إخفاء الأسرار تلقائياً',
+    badgeGradient: 'from-[#312E81] via-[#6D28D9] to-[#EA580C]',
+    iconColor: 'text-amber-200',
+    icon: Flame,
   },
   {
-    tool: ScanSourceTool.OWASP_ZAP,
-    name: 'OWASP ZAP',
-    accept: '.json,.xml',
-    formats: 'JSON / XML',
-    desc: 'Normalizes ZAP alerts, risk levels, CWE IDs, and affected URLs into OWASP Top 10:2021.',
-    icon: FileJson,
+    tool: ScanSourceTool.NMAP,
+    name: 'Nmap XML',
+    accept: '.xml',
+    formats: 'XML (-oX)',
+    desc: 'اكتشاف الخوادم والمنافذ المفتوحة والخدمات ومخرجات سكريبتات NSE الأمنية',
+    badgeGradient: 'from-[#083344] via-[#0E7490] to-[#22D3EE]',
+    iconColor: 'text-cyan-100',
+    icon: Eye,
   },
 ];
 
@@ -90,14 +98,14 @@ function TriageBadge({
 }) {
   if (status === StagingTriageStatus.NEW) {
     return (
-      <span className="inline-flex items-center gap-1 rounded bg-lifecycle-remediationBg px-2 py-0.5 text-[11px] font-semibold text-lifecycle-remediationFg">
-        NEW
+      <span className="inline-flex items-center gap-1 rounded-full bg-lifecycle-remediationBg px-2.5 py-0.5 text-[11px] font-bold text-lifecycle-remediationFg">
+        NEW · جديد
       </span>
     );
   }
   if (status === StagingTriageStatus.DUPLICATE) {
     return (
-      <span className="inline-flex items-center gap-1 rounded bg-doc-tlpAmberBg px-2 py-0.5 text-[11px] font-semibold text-doc-tlpAmberFg">
+      <span className="inline-flex items-center gap-1 rounded-full bg-doc-tlpAmberBg px-2.5 py-0.5 text-[11px] font-bold text-doc-tlpAmberFg">
         <AlertTriangle className="h-3 w-3" />
         DUPLICATE {matchedCode ? `(${matchedCode})` : ''}
       </span>
@@ -105,16 +113,16 @@ function TriageBadge({
   }
   if (status === StagingTriageStatus.FALSE_POSITIVE) {
     return (
-      <span className="inline-flex items-center gap-1 rounded border border-dashed border-lifecycle-draftBorder bg-lifecycle-draftBg px-2 py-0.5 text-[11px] font-semibold text-lifecycle-draftFg">
+      <span className="inline-flex items-center gap-1 rounded-full border border-dashed border-lifecycle-draftBorder bg-lifecycle-draftBg px-2.5 py-0.5 text-[11px] font-bold text-lifecycle-draftFg">
         <XCircle className="h-3 w-3" />
         FALSE POSITIVE
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center gap-1 rounded bg-lifecycle-resolvedBg px-2 py-0.5 text-[11px] font-semibold text-lifecycle-resolvedFg">
+    <span className="inline-flex items-center gap-1 rounded-full bg-lifecycle-resolvedBg px-2.5 py-0.5 text-[11px] font-bold text-lifecycle-resolvedFg">
       <CheckCircle2 className="h-3 w-3" />
-      IMPORTED
+      IMPORTED · مستورد
     </span>
   );
 }
@@ -124,6 +132,7 @@ export function ScanImportWizard({ assessmentId }: { assessmentId: string }) {
   const [selectedTool, setSelectedTool] = useState<ScanSourceTool>(ScanSourceTool.BURP);
   const [uploading, setUploading] = useState(false);
   const [committing, setCommitting] = useState(false);
+  const [dragActive, setDragActive] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
@@ -236,15 +245,15 @@ export function ScanImportWizard({ assessmentId }: { assessmentId: string }) {
     setError(null);
     setCommitting(true);
     try {
-      const res = await apiFetch<{ committedCount: number; findings: Array<{ findingCode: string }> }>(
-        `/assessments/${assessmentId}/imports/${activeImport.id}/commit`,
-        {
-          method: 'POST',
-          body: JSON.stringify({ selectedItemIds: [...selectedIds] }),
-        },
-      );
+      const res = await apiFetch<{
+        committedCount: number;
+        findings: Array<{ findingCode: string }>;
+      }>(`/assessments/${assessmentId}/imports/${activeImport.id}/commit`, {
+        method: 'POST',
+        body: JSON.stringify({ selectedItemIds: [...selectedIds] }),
+      });
       setSuccessMsg(
-        `Successfully imported ${res.committedCount} finding(s): ${res.findings
+        `تم استيراد ${res.committedCount} ثغرة بنجاح: ${res.findings
           .map((f) => f.findingCode)
           .join(', ')}`,
       );
@@ -262,67 +271,100 @@ export function ScanImportWizard({ assessmentId }: { assessmentId: string }) {
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
-      {/* Header & Stepper */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-4">
-        <div>
-          <p className="font-mono-audit text-xs font-semibold uppercase tracking-wider text-brand">
-            Multi-Tool Normalization &amp; Deduplication
-          </p>
-          <h1 className="font-display text-2xl font-bold text-ink-primary">
-            2-Step Scan Import Wizard
-          </h1>
-        </div>
+      {/* Centered Header */}
+      <div className="flex flex-col items-center space-y-2 text-center">
+        <span className="inline-flex items-center rounded-full border border-border bg-surface px-3 py-1 font-mono-audit text-[10px] font-bold uppercase tracking-widest text-ink-secondary shadow-xs">
+          MULTI-TOOL NORMALIZATION &amp; DEDUPLICATION
+        </span>
+        <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink-primary sm:text-3xl">
+          استيراد الفحوصات · 2-Step Scan Import Wizard
+        </h1>
+      </div>
 
-        <div className="flex items-center gap-2 text-xs font-semibold">
-          <button
-            type="button"
-            onClick={() => setStep(1)}
-            className={`rounded-md px-3 py-1.5 ${
-              step === 1
-                ? 'bg-brand text-white'
-                : 'border border-border bg-surface text-ink-secondary hover:text-ink-primary'
+      {/* Glowing 2-Step Pill Stepper (Image 5) */}
+      <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-5">
+        <button
+          type="button"
+          onClick={() => setStep(1)}
+          className={`flex items-center gap-3 rounded-full px-5 py-2.5 text-start transition ${
+            step === 1
+              ? 'bg-gradient-to-r from-[#0B172B] via-[#0F2C44] to-[#0E5E6F] text-white shadow-cyber-glow ring-1 ring-cyan-400/50'
+              : 'border border-border bg-surface text-ink-secondary hover:border-brand/50 hover:text-ink-primary'
+          }`}
+        >
+          <span
+            className={`font-mono-audit text-lg font-extrabold ${
+              step === 1 ? 'text-cyan-300' : 'text-ink-secondary'
             }`}
           >
-            1. Select Tool &amp; Upload
-          </button>
-          <ArrowRight className="h-4 w-4 text-ink-secondary rtl:rotate-180" />
-          <button
-            type="button"
-            disabled={!activeImport}
-            onClick={() => activeImport && setStep(2)}
-            className={`rounded-md px-3 py-1.5 disabled:opacity-50 ${
-              step === 2
-                ? 'bg-brand text-white'
-                : 'border border-border bg-surface text-ink-secondary hover:text-ink-primary'
+            1.
+          </span>
+          <div className="leading-tight">
+            <div className="text-xs font-bold">اختيار الأداة والرفع</div>
+            <div
+              className={`text-[10px] ${
+                step === 1 ? 'text-cyan-100/80' : 'text-ink-secondary'
+              }`}
+            >
+              (Select Tool &amp; Upload)
+            </div>
+          </div>
+        </button>
+
+        <div className="hidden h-px w-20 bg-border sm:block" />
+
+        <button
+          type="button"
+          disabled={!activeImport}
+          onClick={() => activeImport && setStep(2)}
+          className={`flex items-center gap-3 rounded-full px-5 py-2.5 text-start transition disabled:cursor-not-allowed disabled:opacity-55 ${
+            step === 2
+              ? 'bg-gradient-to-r from-[#0B172B] via-[#0F2C44] to-[#0E5E6F] text-white shadow-cyber-glow ring-1 ring-cyan-400/50'
+              : 'border border-border bg-surface text-ink-secondary hover:border-brand/50 hover:text-ink-primary'
+          }`}
+        >
+          <span
+            className={`font-mono-audit text-lg font-extrabold ${
+              step === 2 ? 'text-cyan-300' : 'text-ink-secondary'
             }`}
           >
-            2. Staging Triage ({stagingItems.length})
-          </button>
-        </div>
+            2.
+          </span>
+          <div className="leading-tight">
+            <div className="text-xs font-bold">فرز وتأكيد النتائج</div>
+            <div
+              className={`font-mono-audit text-[10px] ${
+                step === 2 ? 'text-cyan-100/80' : 'text-ink-secondary'
+              }`}
+            >
+              (Staging Triage · {stagingItems.length})
+            </div>
+          </div>
+        </button>
       </div>
 
       {error && (
-        <div className="rounded-md border border-severity-criticalFg/30 bg-severity-criticalBg px-4 py-2.5 text-xs font-medium text-severity-criticalFg">
+        <div className="rounded-xl border border-severity-criticalFg/30 bg-severity-criticalBg px-4 py-3 text-xs font-semibold text-severity-criticalFg">
           {error}
         </div>
       )}
 
       {successMsg && (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-lifecycle-resolvedFg/30 bg-lifecycle-resolvedBg px-4 py-2.5 text-xs font-semibold text-lifecycle-resolvedFg">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-lifecycle-resolvedFg/30 bg-lifecycle-resolvedBg px-4 py-3 text-xs font-semibold text-lifecycle-resolvedFg">
           <span>{successMsg}</span>
           <Link
             href={`/assessments/${assessmentId}/findings`}
-            className="underline hover:opacity-80"
+            className="font-bold underline hover:opacity-80"
           >
-            Open Findings Register &rarr;
+            فتح سجل الثغرات &rarr;
           </Link>
         </div>
       )}
 
       {step === 1 ? (
         <div className="space-y-6">
-          {/* Scanner Selector Cards */}
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+          {/* 3 Large Scanner Selector Cards (Image 5) */}
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
             {TOOL_CARDS.map((card) => {
               const Icon = card.icon;
               const selected = selectedTool === card.tool;
@@ -331,88 +373,127 @@ export function ScanImportWizard({ assessmentId }: { assessmentId: string }) {
                   key={card.tool}
                   type="button"
                   onClick={() => setSelectedTool(card.tool)}
-                  className={`flex flex-col rounded-lg border p-4 text-start transition ${
+                  className={`relative flex flex-col items-center rounded-2xl border p-6 text-center transition ${
                     selected
-                      ? 'border-brand bg-brand-soft/60 ring-1 ring-brand'
-                      : 'border-border bg-surface hover:border-brand/50'
+                      ? 'border-2 border-[#0D9488] bg-surface shadow-cyber-glow dark:border-cyan-400'
+                      : 'border-border bg-surface shadow-card hover:border-brand/40'
                   }`}
                 >
-                  <div className="mb-2 flex items-center justify-between">
-                    <Icon className="h-5 w-5 text-brand" />
-                    <span className="rounded bg-subtle px-2 py-0.5 font-mono-audit text-[10px] font-bold text-ink-secondary">
-                      {card.formats}
+                  {selected && (
+                    <span className="absolute end-3.5 top-3.5 flex h-6 w-6 items-center justify-center rounded-full bg-[#0D9488] text-white shadow-sm dark:bg-cyan-400 dark:text-[#071120]">
+                      <Check className="h-3.5 w-3.5 stroke-[3]" />
                     </span>
+                  )}
+
+                  <div
+                    className={`mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br ${card.badgeGradient} shadow-lg`}
+                  >
+                    <Icon className={`h-8 w-8 ${card.iconColor}`} />
                   </div>
-                  <div className="font-display text-sm font-bold text-ink-primary">
+
+                  <div className="font-display text-base font-extrabold text-ink-primary">
                     {card.name}
                   </div>
-                  <p className="mt-1 text-xs text-ink-secondary">{card.desc}</p>
+                  <span className="mt-1.5 inline-flex rounded-md bg-subtle px-2.5 py-0.5 font-mono-audit text-[11px] font-bold text-ink-secondary">
+                    {card.formats}
+                  </span>
+                  <p className="mt-2.5 text-xs leading-relaxed text-ink-secondary">{card.desc}</p>
                 </button>
               );
             })}
           </div>
 
-          {/* Hardened Upload Zone */}
-          <div className="flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-border bg-surface p-8 text-center">
-            <Upload className="mb-2.5 h-8 w-8 text-brand" />
-            <h2 className="font-display text-base font-bold text-ink-primary">
-              Upload {activeToolMeta.name} Report ({activeToolMeta.formats})
-            </h2>
-            <p className="mt-1 max-w-lg text-xs text-ink-secondary">
-              Parsed items land in a Staging Review table first so you can filter duplicates and
-              false positives before promoting findings to your report.
-            </p>
+          {/* Hardened Dropzone Card (Image 5) */}
+          <div
+            onDragOver={(e) => {
+              e.preventDefault();
+              setDragActive(true);
+            }}
+            onDragLeave={() => setDragActive(false)}
+            onDrop={(e) => {
+              e.preventDefault();
+              setDragActive(false);
+              const file = e.dataTransfer.files?.[0];
+              if (file) handleFileUpload(file);
+            }}
+            className={`overflow-hidden rounded-2xl border-2 border-dashed transition ${
+              dragActive
+                ? 'border-[#0D9488] bg-brand-soft/40 dark:border-cyan-400'
+                : 'border-border bg-surface shadow-card'
+            }`}
+          >
+            <div className="flex flex-col items-center justify-center px-6 py-10 text-center">
+              <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-b from-cyan-500/15 to-[#0F1E3A]/15 text-[#0F1E3A] ring-1 ring-border dark:from-cyan-400/20 dark:to-indigo-500/20 dark:text-cyan-300">
+                <CloudUpload className="h-7 w-7" />
+              </div>
 
-            <label className="mt-4 cursor-pointer rounded-md bg-brand px-4 py-2 text-xs font-semibold text-white transition hover:bg-brand-hover">
-              {uploading ? 'Parsing & Deduplicating...' : `Select ${activeToolMeta.accept} File`}
-              <input
-                type="file"
-                accept={activeToolMeta.accept}
-                disabled={uploading}
-                className="hidden"
-                onChange={(e) => {
-                  const file = e.target.files?.[0];
-                  if (file) handleFileUpload(file);
-                  e.target.value = '';
-                }}
-              />
-            </label>
+              <label className="cursor-pointer rounded-xl bg-[#0B182E] px-6 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#14284B] dark:bg-gradient-to-r dark:from-cyan-500 dark:to-indigo-500 dark:hover:opacity-90">
+                {uploading
+                  ? 'جاري التحليل وكشف التكرار...'
+                  : `اختيار ملف ${activeToolMeta.accept}`}
+                <input
+                  type="file"
+                  accept={activeToolMeta.accept}
+                  disabled={uploading}
+                  className="hidden"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (file) handleFileUpload(file);
+                    e.target.value = '';
+                  }}
+                />
+              </label>
 
-            <div className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-subtle px-3 py-1 text-[11px] font-medium text-ink-secondary">
-              <ShieldCheck className="h-3.5 w-3.5 text-lifecycle-resolvedFg" />
-              XXE (CWE-611) &amp; XML Bomb Protected · SHA-256 Deduplicated · Auto-Redacted HTTP PoCs
+              <p className="mt-3 text-sm font-bold text-ink-primary">
+                اسحب وأفلت الملف هنا أو تصفح · Upload {activeToolMeta.name} Report
+              </p>
+              <p className="mt-1 max-w-lg text-xs text-ink-secondary">
+                تنتقل النتائج أولاً إلى جدول الفرز المرحلي (Staging Triage) لاستبعاد التكرار والنتائج
+                الخاطئة قبل اعتمادها في التقرير الرسمي.
+              </p>
+            </div>
+
+            {/* Hardened Security Strip */}
+            <div className="flex flex-wrap items-center justify-center gap-2.5 border-t border-border bg-subtle/70 px-5 py-3 text-xs font-medium text-ink-secondary">
+              <span className="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-[#0F1E3A] text-cyan-300 dark:bg-cyan-500/20">
+                <Lock className="h-3.5 w-3.5" />
+              </span>
+              <span className="font-mono-audit text-[11px] font-semibold">
+                XXE (CWE-611) &amp; XML Bomb Protected · SHA-256 Deduplicated · Auto-Redacted HTTP
+                PoCs
+              </span>
             </div>
           </div>
 
           {/* Import History */}
           {history.length > 0 && (
-            <div className="rounded-lg border border-border bg-surface">
-              <div className="border-b border-border px-4 py-3 text-xs font-bold text-ink-primary">
-                Recent Scan Imports
+            <div className="overflow-hidden rounded-2xl border border-border bg-surface shadow-card">
+              <div className="border-b border-border px-5 py-3.5 text-xs font-bold text-ink-primary">
+                عمليات الاستيراد السابقة · Recent Scan Imports
               </div>
               <div className="divide-y divide-border">
                 {history.map((h) => (
                   <div
                     key={h.id}
-                    className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-xs"
+                    className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 text-xs"
                   >
-                    <div>
-                      <span className="me-2 rounded bg-brand-soft px-2 py-0.5 font-mono-audit text-[10px] font-bold text-brand">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="rounded-full bg-brand-soft px-2.5 py-0.5 font-mono-audit text-[10px] font-bold text-brand">
                         {h.sourceTool}
                       </span>
                       <span className="font-mono-audit font-semibold text-ink-primary">
                         {h.originalFilename}
                       </span>
-                      <span className="ms-2 text-ink-secondary">
+                      <span className="text-ink-secondary">
                         ({h.parsedCount} staged · {h.status})
                       </span>
                     </div>
                     <button
                       type="button"
                       onClick={() => handleInspectHistory(h.id)}
-                      className="rounded border border-border bg-canvas px-3 py-1 font-semibold text-brand hover:border-brand"
+                      className="rounded-xl border border-border bg-canvas px-3.5 py-1.5 font-semibold text-ink-primary transition hover:border-brand hover:text-brand"
                     >
-                      Review Staging &rarr;
+                      مراجعة الفرز &rarr;
                     </button>
                   </div>
                 ))}
@@ -423,18 +504,18 @@ export function ScanImportWizard({ assessmentId }: { assessmentId: string }) {
       ) : (
         /* STEP 2: STAGING TRIAGE TABLE */
         <div className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-surface p-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-surface p-4 shadow-card">
             <div className="text-xs">
-              <span className="rounded bg-brand-soft px-2 py-0.5 font-mono-audit font-bold text-brand">
+              <span className="rounded-full bg-brand-soft px-2.5 py-0.5 font-mono-audit font-bold text-brand">
                 {activeImport?.sourceTool}
               </span>{' '}
               <strong className="font-mono-audit text-ink-primary">
                 {activeImport?.originalFilename}
               </strong>
               <span className="ms-2 text-ink-secondary">
-                · {stagingItems.length} parsed findings
+                · {stagingItems.length} نتيجة محللة
                 {activeImport?.discoveredAssetsCount
-                  ? ` · +${activeImport.discoveredAssetsCount} new asset(s) discovered`
+                  ? ` · +${activeImport.discoveredAssetsCount} أصل جديد مكتشف`
                   : ''}
               </span>
             </div>
@@ -451,33 +532,33 @@ export function ScanImportWizard({ assessmentId }: { assessmentId: string }) {
                     ),
                   )
                 }
-                className="rounded border border-border bg-canvas px-3 py-1.5 text-xs font-semibold text-ink-primary hover:border-brand"
+                className="rounded-xl border border-border bg-canvas px-3.5 py-2 text-xs font-semibold text-ink-primary transition hover:border-brand"
               >
-                Select All New
+                تحديد كل الجديد
               </button>
               <button
                 type="button"
                 disabled={committing || selectedIds.size === 0}
                 onClick={handleCommit}
-                className="rounded-md bg-brand px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-brand-hover disabled:opacity-50"
+                className="rounded-xl bg-[#0B182E] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#14284B] disabled:opacity-50 dark:bg-gradient-to-r dark:from-cyan-500 dark:to-indigo-500"
               >
                 {committing
-                  ? 'Committing...'
-                  : `Commit Selected Findings (${selectedIds.size})`}
+                  ? 'جاري الاعتماد...'
+                  : `اعتماد الثغرات المحددة (${selectedIds.size})`}
               </button>
             </div>
           </div>
 
-          <div className="overflow-x-auto rounded-lg border border-border bg-surface">
+          <div className="overflow-x-auto rounded-2xl border border-border bg-surface shadow-card">
             <table className="w-full border-collapse text-start text-xs">
               <thead>
                 <tr className="border-b border-border bg-subtle/70 text-ink-secondary">
-                  <th className="w-10 px-3 py-3 text-center">Pick</th>
-                  <th className="px-3 py-3 text-start font-semibold">Triage Status</th>
-                  <th className="px-3 py-3 text-start font-semibold">Finding &amp; Endpoint</th>
-                  <th className="px-3 py-3 text-start font-semibold">OWASP / CWE</th>
-                  <th className="px-3 py-3 text-start font-semibold">Est. Severity</th>
-                  <th className="px-3 py-3 text-start font-semibold">Action</th>
+                  <th className="w-10 px-4 py-3 text-center">تحديد</th>
+                  <th className="px-4 py-3 text-start font-bold">حالة الفرز</th>
+                  <th className="px-4 py-3 text-start font-bold">الثغرة ونقطة النهاية</th>
+                  <th className="px-4 py-3 text-start font-bold">OWASP / CWE</th>
+                  <th className="px-4 py-3 text-start font-bold">الخطورة المقدرة</th>
+                  <th className="px-4 py-3 text-start font-bold">إجراء</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
@@ -488,9 +569,9 @@ export function ScanImportWizard({ assessmentId }: { assessmentId: string }) {
                   return (
                     <tr
                       key={item.id}
-                      className={`${isFP ? 'opacity-60' : ''} transition hover:bg-subtle/30`}
+                      className={`${isFP ? 'opacity-60' : ''} transition hover:bg-subtle/40`}
                     >
-                      <td className="px-3 py-3 text-center">
+                      <td className="px-4 py-3 text-center">
                         <input
                           type="checkbox"
                           disabled={isImported}
@@ -505,13 +586,13 @@ export function ScanImportWizard({ assessmentId }: { assessmentId: string }) {
                           }}
                         />
                       </td>
-                      <td className="px-3 py-3">
+                      <td className="px-4 py-3">
                         <TriageBadge
                           status={item.triageStatus}
                           matchedCode={item.matchedFinding?.findingCode}
                         />
                       </td>
-                      <td className="px-3 py-3">
+                      <td className="px-4 py-3">
                         <div
                           className={`font-semibold text-ink-primary ${
                             isFP ? 'line-through' : ''
@@ -523,21 +604,21 @@ export function ScanImportWizard({ assessmentId }: { assessmentId: string }) {
                           {item.affectedEndpoint}
                         </div>
                       </td>
-                      <td className="px-3 py-3 font-mono-audit text-ink-secondary">
+                      <td className="px-4 py-3 font-mono-audit text-ink-secondary">
                         {item.owaspCategory ?? 'A05:2021'}
                         {item.cweId ? ` · ${item.cweId}` : ''}
                       </td>
-                      <td className="px-3 py-3">
+                      <td className="px-4 py-3">
                         <SeverityBadge severity={item.estimatedSeverity} />
                       </td>
-                      <td className="px-3 py-3">
+                      <td className="px-4 py-3">
                         {!isImported && (
                           <button
                             type="button"
                             onClick={() => handleToggleFalsePositive(item)}
-                            className="rounded border border-border bg-canvas px-2.5 py-1 text-[11px] font-medium text-ink-secondary hover:border-brand hover:text-ink-primary"
+                            className="rounded-lg border border-border bg-canvas px-2.5 py-1 text-[11px] font-semibold text-ink-secondary transition hover:border-brand hover:text-ink-primary"
                           >
-                            {isFP ? 'Restore as New' : 'Mark False Positive'}
+                            {isFP ? 'استعادة كجديد' : 'تصنيف كـ False Positive'}
                           </button>
                         )}
                       </td>

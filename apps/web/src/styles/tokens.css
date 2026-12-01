@@ -1,6 +1,7 @@
 /* ==========================================================================
- * Swiss Audit Precision Design System — Approved Tokens & Print Rules
- * Light/Document-First for 100% Web-to-PDF fidelity + Pentester Dark Mode
+ * VulnOps Audit — Cyber-Executive Swiss Audit Design System
+ * Fonts: IBM Plex Sans Arabic | Plus Jakarta Sans | JetBrains Mono
+ * Always-Dark Executive Sidebar + Crisp Light Workspace + Cyber Dark Mode
  * ========================================================================== */
 
 @tailwind base;
@@ -8,10 +9,16 @@
 @tailwind utilities;
 
 :root {
-  /* Brand Primary — Oxford Navy (Light & Print) */
-  --brand-primary: #1E3A5F;
-  --brand-primary-hover: #152944;
-  --brand-primary-soft: #EFF6FF;
+  /* Brand Primary — Deep Executive Navy + Teal/Cyan Accent */
+  --brand-primary: #0F1E3A;
+  --brand-primary-hover: #182E54;
+  --brand-primary-soft: #E6F4F7;
+  --brand-accent: #0D9488;
+
+  /* Persistent Dark Executive Sidebar */
+  --sidebar-bg: #0B1220;
+  --sidebar-surface: #121C2E;
+  --sidebar-border: #1E2C44;
 
   /* Document Control Badges */
   --doc-confidential-fg: #881337;
@@ -19,11 +26,11 @@
   --doc-tlp-amber-fg: #B45309;
   --doc-tlp-amber-bg: #FEF3C7;
 
-  /* Neutrals — Light / Print */
-  --bg-canvas: #F6F7F9;
+  /* Neutrals — Crisp Light / Print */
+  --bg-canvas: #F3F6FA;
   --bg-surface: #FFFFFF;
-  --bg-subtle: #EEF1F5;
-  --border-default: #DCE2EA;
+  --bg-subtle: #EDF2F7;
+  --border-default: #DCE4EE;
   --text-primary: #0F172A;
   --text-secondary: #475569;
 
@@ -66,36 +73,57 @@
   --status-accepted-bg: #FEF3C7;
 
   /* Layout Dimensions */
-  --sidebar-expanded: 248px;
-  --sidebar-collapsed: 68px;
-  --report-sheet-max: 900px;
+  --sidebar-expanded: 256px;
+  --sidebar-collapsed: 72px;
+  --report-sheet-max: 920px;
 }
 
 /* ==========================================================================
- * Pentester Dark Mode (Web Workspace Only — NEVER applied in @media print)
+ * Cyber Pentester Dark Mode (Images 9 & 10 — NEVER applied in @media print)
  * ========================================================================== */
 .dark {
-  --brand-primary: #60A5FA;
-  --brand-primary-hover: #93C5FD;
-  --brand-primary-soft: rgba(96, 165, 250, 0.14);
+  --brand-primary: #22D3EE;
+  --brand-primary-hover: #67E8F9;
+  --brand-primary-soft: rgba(34, 211, 238, 0.14);
+  --brand-accent: #2DD4BF;
 
-  --bg-canvas: #0B0F17;
-  --bg-surface: #121824;
-  --bg-subtle: #1A2233;
-  --border-default: #263147;
+  --sidebar-bg: #070C17;
+  --sidebar-surface: #0F172A;
+  --sidebar-border: #1B2942;
+
+  --bg-canvas: #070B14;
+  --bg-surface: #0E1626;
+  --bg-subtle: #152136;
+  --border-default: #1E2E4A;
   --text-primary: #F1F5F9;
   --text-secondary: #94A3B8;
 
-  --sev-critical-bg: rgba(153, 27, 27, 0.28);
+  --doc-tlp-amber-bg: rgba(180, 83, 9, 0.25);
+  --doc-tlp-amber-fg: #FCD34D;
+  --doc-confidential-bg: rgba(136, 19, 55, 0.3);
+  --doc-confidential-fg: #FDA4AF;
+
+  --sev-critical-bg: rgba(153, 27, 27, 0.32);
   --sev-critical-fg: #FCA5A5;
-  --sev-high-bg: rgba(194, 65, 12, 0.25);
+  --sev-high-bg: rgba(194, 65, 12, 0.28);
   --sev-high-fg: #FDBA74;
-  --sev-medium-bg: rgba(146, 64, 14, 0.28);
+  --sev-medium-bg: rgba(146, 64, 14, 0.3);
   --sev-medium-fg: #FDE047;
-  --sev-low-bg: rgba(3, 105, 161, 0.26);
+  --sev-low-bg: rgba(3, 105, 161, 0.28);
   --sev-low-fg: #7DD3FC;
-  --sev-info-bg: rgba(71, 85, 105, 0.3);
+  --sev-info-bg: rgba(71, 85, 105, 0.35);
   --sev-info-fg: #CBD5E1;
+
+  --status-resolved-bg: rgba(4, 120, 87, 0.25);
+  --status-resolved-fg: #34D399;
+  --status-remediation-bg: rgba(29, 78, 216, 0.25);
+  --status-remediation-fg: #93C5FD;
+  --status-retest-bg: rgba(109, 40, 217, 0.28);
+  --status-retest-fg: #C4B5FD;
+  --status-confirmed-bg: rgba(159, 18, 57, 0.28);
+  --status-confirmed-fg: #FDA4AF;
+  --status-draft-bg: rgba(51, 65, 85, 0.35);
+  --status-draft-fg: #CBD5E1;
 }
 
 @layer base {
@@ -113,50 +141,30 @@
   }
 }
 
+.cyber-grid-bg {
+  background-color: #070D1D;
+  background-image:
+    radial-gradient(circle at 50% 45%, rgba(34, 211, 238, 0.16), transparent 55%),
+    radial-gradient(circle at 18% 15%, rgba(99, 102, 241, 0.18), transparent 45%),
+    radial-gradient(rgba(148, 163, 184, 0.12) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 24px 24px;
+}
+
+.cvss-dark-card {
+  background: linear-gradient(145deg, #091326 0%, #0F253E 52%, #0A1529 100%);
+  box-shadow: 0 12px 28px -8px rgba(8, 20, 42, 0.45), inset 0 1px 0 rgba(56, 189, 248, 0.25);
+}
+
 /* ==========================================================================
  * Print & Air-Gapped Playwright PDF Rules (@page + @media print)
- * Forces Light Print Tokens, A4 Pagination, and Zero Animations
+ * Always forces crisp Light Print palette & zero animations
  * ========================================================================== */
 @page {
   size: A4 portrait;
   margin: 18mm 14mm 18mm 14mm;
-
-  @top-left {
-    content: attr(data-report-title);
-    font-size: 8pt;
-    color: #475569;
-  }
-
-  @top-right {
-    content: attr(data-classification);
-    font-size: 8pt;
-    font-weight: 700;
-    color: #881337;
-  }
-
-  @bottom-left {
-    content: "VulnOps Audit Report";
-    font-size: 8pt;
-    color: #475569;
-  }
-
-  @bottom-right {
-    content: counter(page) " / " counter(pages);
-    font-size: 8pt;
-    font-variant-numeric: tabular-nums;
-    color: #475569;
-  }
-}
-
-@page :first {
-  @top-left { content: none; }
-  @top-right { content: none; }
-  @bottom-left { content: none; }
-  @bottom-right { content: none; }
 }
 
 @media print {
-  /* Force Light Print Theme even if user enabled Pentester Dark Mode */
   :root,
   .dark {
     --brand-primary: #1E3A5F !important;
@@ -193,8 +201,6 @@
   body {
     background: #FFFFFF !important;
     color: #0F172A !important;
-    margin: 0 !important;
-    padding: 0 !important;
   }
 
   .no-print {

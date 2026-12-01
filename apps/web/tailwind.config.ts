@@ -10,6 +10,12 @@ const config: Config = {
           DEFAULT: 'var(--brand-primary)',
           hover: 'var(--brand-primary-hover)',
           soft: 'var(--brand-primary-soft)',
+          accent: 'var(--brand-accent)',
+        },
+        sidebar: {
+          bg: 'var(--sidebar-bg)',
+          surface: 'var(--sidebar-surface)',
+          border: 'var(--sidebar-border)',
         },
         canvas: 'var(--bg-canvas)',
         surface: 'var(--bg-surface)',
@@ -58,9 +64,24 @@ const config: Config = {
         },
       },
       fontFamily: {
-        arabic: ['var(--font-ibm-plex-arabic)', '"IBM Plex Sans Arabic"', 'Tahoma', 'sans-serif'],
-        display: ['var(--font-plus-jakarta)', '"Plus Jakarta Sans"', 'var(--font-ibm-plex-arabic)', 'sans-serif'],
-        sans: ['var(--font-inter)', 'Inter', 'var(--font-ibm-plex-arabic)', 'sans-serif'],
+        arabic: [
+          'var(--font-ibm-plex-arabic)',
+          'var(--font-plus-jakarta)',
+          '"IBM Plex Sans Arabic"',
+          'sans-serif',
+        ],
+        display: [
+          'var(--font-plus-jakarta)',
+          'var(--font-ibm-plex-arabic)',
+          '"Plus Jakarta Sans"',
+          'sans-serif',
+        ],
+        sans: [
+          'var(--font-plus-jakarta)',
+          'var(--font-ibm-plex-arabic)',
+          '"Plus Jakarta Sans"',
+          'sans-serif',
+        ],
         mono: ['var(--font-jetbrains-mono)', '"JetBrains Mono"', 'Consolas', 'monospace'],
       },
       maxWidth: {
@@ -69,6 +90,10 @@ const config: Config = {
       width: {
         sidebar: 'var(--sidebar-expanded)',
         'sidebar-collapsed': 'var(--sidebar-collapsed)',
+      },
+      boxShadow: {
+        card: '0 2px 12px -2px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04)',
+        'cyber-glow': '0 0 24px -4px rgba(34, 211, 238, 0.25)',
       },
     },
   },

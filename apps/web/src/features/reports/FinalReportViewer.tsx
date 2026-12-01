@@ -7,6 +7,7 @@ import {
   Check,
   Copy,
   Download,
+  FileDown,
   Printer,
   Share2,
 } from 'lucide-react';
@@ -139,12 +140,16 @@ export function FinalReportViewer({ assessmentId }: { assessmentId: string }) {
   }
 
   if (loading) {
-    return <div className="p-10 text-center text-sm text-ink-secondary">Preparing audit report...</div>;
+    return (
+      <div className="p-10 text-center text-sm text-ink-secondary">
+        جاري تجهيز التقرير الأمني الرسمي...
+      </div>
+    );
   }
 
   if (!payload) {
     return (
-      <div className="rounded-lg border border-border bg-surface p-8 text-center text-sm text-severity-criticalFg">
+      <div className="rounded-2xl border border-border bg-surface p-8 text-center text-sm text-severity-criticalFg shadow-card">
         {error ?? 'Report data unavailable'}
       </div>
     );
@@ -152,43 +157,18 @@ export function FinalReportViewer({ assessmentId }: { assessmentId: string }) {
 
   return (
     <div className="space-y-5">
-      {/* REPORT ACTION BAR (Hidden on Print via .no-print) */}
-      <div className="no-print mx-auto max-w-[900px] space-y-3 rounded-xl border border-border bg-surface p-4 shadow-xs">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          {/* View Mode Switcher */}
-          <div className="inline-flex rounded-md border border-border bg-canvas p-0.5 text-xs font-semibold">
-            {(['FULL', 'EXECUTIVE', 'TECHNICAL'] as const).map((m) => (
-              <button
-                key={m}
-                type="button"
-                onClick={() => setViewMode(m)}
-                className={`rounded px-3 py-1.5 transition ${
-                  viewMode === m ? 'bg-brand text-white' : 'text-ink-secondary hover:text-ink-primary'
-                }`}
-              >
-                {m === 'FULL' ? 'Full Report' : m === 'EXECUTIVE' ? 'Executive Only' : 'Technical Only'}
-              </button>
-            ))}
-          </div>
-
-          {/* Export & Share Actions */}
+      {/* TOP ACTION BUTTONS BAR (Image 7 — Hidden on Print via .no-print) */}
+      <div className="no-print mx-auto max-w-[900px] space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
           <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => window.print()}
-              className="inline-flex items-center gap-1.5 rounded-md border border-border bg-canvas px-3 py-1.5 text-xs font-semibold text-ink-primary hover:border-brand"
-            >
-              <Printer className="h-3.5 w-3.5 text-brand" /> Print Preview
-            </button>
-
             <button
               type="button"
               disabled={exportingPdf}
               onClick={handleDownloadPdf}
-              className="inline-flex items-center gap-1.5 rounded-md bg-brand px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-brand-hover disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#0B182E] px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#14284B] disabled:opacity-60 dark:bg-gradient-to-r dark:from-cyan-500 dark:to-indigo-500"
             >
-              <Download className="h-3.5 w-3.5" />
-              {exportingPdf ? 'Rendering PDF...' : 'Export PDF'}
+              <FileDown className="h-4 w-4" />
+              {exportingPdf ? 'جاري التصدير...' : 'تصدير · Export PDF'}
             </button>
 
             {!isClientViewer && (
@@ -198,70 +178,105 @@ export function FinalReportViewer({ assessmentId }: { assessmentId: string }) {
                   setPublishedShareUrl(null);
                   setShowPublish(true);
                 }}
-                className="inline-flex items-center gap-1.5 rounded-md border border-brand bg-brand-soft px-3 py-1.5 text-xs font-semibold text-brand hover:bg-brand hover:text-white"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#0B182E] px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#14284B] dark:border dark:border-cyan-400/40 dark:bg-[#111E35] dark:text-cyan-200 dark:hover:bg-[#182948]"
               >
-                <Share2 className="h-3.5 w-3.5" /> Publish Snapshot &amp; Share
+                <Share2 className="h-4 w-4" />
+                نشر ومشاركة · Publish Snapshot
               </button>
             )}
           </div>
+
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="inline-flex items-center gap-2 rounded-xl bg-[#0B182E] px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#14284B] dark:border dark:border-border dark:bg-surface dark:text-ink-primary dark:hover:border-brand"
+          >
+            <Printer className="h-4 w-4" />
+            معاينة الطباعة
+          </button>
         </div>
 
-        {/* Filter Toggles */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-2.5 text-xs text-ink-secondary">
-          <div className="flex items-center gap-4">
+        {/* SECONDARY CONTROL BAR (Image 7) */}
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-surface px-4 py-2.5 shadow-card">
+          {/* View Mode Switcher */}
+          <div className="inline-flex rounded-xl border border-border bg-canvas p-0.5 text-xs font-semibold">
+            {(
+              [
+                { id: 'FULL', label: 'تقرير كامل' },
+                { id: 'EXECUTIVE', label: 'ملخص تنفيذي' },
+                { id: 'TECHNICAL', label: 'فني فقط' },
+              ] as const
+            ).map((m) => (
+              <button
+                key={m.id}
+                type="button"
+                onClick={() => setViewMode(m.id)}
+                className={`rounded-lg px-3 py-1.5 transition ${
+                  viewMode === m.id
+                    ? 'bg-[#0B182E] text-white shadow-xs dark:bg-cyan-500 dark:text-[#071120]'
+                    : 'text-ink-secondary hover:text-ink-primary'
+                }`}
+              >
+                {m.label}
+              </button>
+            ))}
+          </div>
+
+          {/* Filter Toggles */}
+          <div className="flex flex-wrap items-center gap-4 text-xs font-semibold text-ink-secondary">
             <label className="inline-flex cursor-pointer items-center gap-1.5">
               <input
                 type="checkbox"
                 checked={includeInfo}
                 onChange={(e) => setIncludeInfo(e.target.checked)}
+                className="accent-[#0D9488]"
               />
-              Include Informational Findings
+              تضمين معلومات
             </label>
             <label className="inline-flex cursor-pointer items-center gap-1.5">
               <input
                 type="checkbox"
                 checked={includeRawPoc}
                 onChange={(e) => setIncludeRawPoc(e.target.checked)}
+                className="accent-[#0D9488]"
               />
-              Include Raw HTTP PoC &amp; Evidence
+              Include PoC
             </label>
           </div>
-          <span className="font-mono-audit text-[11px]">
-            Snapshots Frozen: {snapshots.length}
-          </span>
+
+          {/* Snapshots Pill Strip */}
+          {!isClientViewer && (
+            <div className="flex flex-wrap items-center gap-2 text-[11px]">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-canvas px-3 py-1 font-mono-audit font-semibold text-ink-secondary">
+                <Camera className="h-3.5 w-3.5 text-brand-accent" />
+                Snapshots Frozen: {snapshots.length}
+              </span>
+              {snapshots.slice(0, 2).map((s) => (
+                <div
+                  key={s.id}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-border bg-canvas px-2.5 py-1 font-mono-audit"
+                >
+                  <span className="font-bold text-ink-primary">({s.versionLabel})</span>
+                  {s.revokedAt ? (
+                    <span className="text-severity-criticalFg">ملغى</span>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => handleRevoke(s.id)}
+                      title="إلغاء رابط المشاركة"
+                      className="inline-flex items-center gap-0.5 font-sans font-bold text-severity-criticalFg hover:underline"
+                    >
+                      <Ban className="h-3 w-3" /> إلغاء
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
-        {/* Snapshots Strip */}
-        {!isClientViewer && snapshots.length > 0 && (
-          <div className="flex flex-wrap items-center gap-2 border-t border-border pt-2.5 text-[11px]">
-            <span className="inline-flex items-center gap-1 font-semibold text-ink-secondary">
-              <Camera className="h-3.5 w-3.5 text-brand" /> Frozen Versions:
-            </span>
-            {snapshots.slice(0, 4).map((s) => (
-              <div
-                key={s.id}
-                className="inline-flex items-center gap-1.5 rounded border border-border bg-canvas px-2 py-0.5 font-mono-audit"
-              >
-                <span className="font-bold text-ink-primary">{s.versionLabel}</span>
-                {s.revokedAt ? (
-                  <span className="text-severity-criticalFg">(Revoked)</span>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => handleRevoke(s.id)}
-                    title="Revoke Client Share Link"
-                    className="inline-flex items-center gap-0.5 text-severity-criticalFg hover:underline"
-                  >
-                    <Ban className="h-3 w-3" /> Revoke
-                  </button>
-                )}
-              </div>
-            ))}
-          </div>
-        )}
-
         {error && (
-          <div className="rounded bg-severity-criticalBg px-3 py-1.5 text-xs font-medium text-severity-criticalFg">
+          <div className="rounded-xl border border-severity-criticalFg/30 bg-severity-criticalBg px-4 py-2 text-xs font-semibold text-severity-criticalFg">
             {error}
           </div>
         )}
@@ -277,19 +292,19 @@ export function FinalReportViewer({ assessmentId }: { assessmentId: string }) {
 
       {/* PUBLISH FROZEN SNAPSHOT & CLIENT SHARE LINK MODAL */}
       {showPublish && (
-        <div className="no-print fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="w-full max-w-md space-y-4 rounded-xl border border-border bg-surface p-6 shadow-xl">
-            <h2 className="font-display text-base font-bold text-ink-primary">
-              Publish Frozen Report Snapshot
+        <div className="no-print fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">
+          <div className="w-full max-w-md space-y-4 rounded-2xl border border-border bg-surface p-6 shadow-2xl">
+            <h2 className="font-display text-base font-extrabold text-ink-primary">
+              نشر نسخة مجمدة ومشاركة الرابط · Publish Snapshot
             </h2>
 
             {publishedShareUrl ? (
               <div className="space-y-3">
-                <p className="text-xs text-ink-secondary">
-                  Snapshot frozen cleanly. Copy this one-time secure client share link now (stored
-                  hashed as SHA-256 on the server):
+                <p className="text-xs leading-relaxed text-ink-secondary">
+                  تم تجميد نسخة التقرير بنجاح. انسخ رابط المشاركة الآمن أدناه (يُخزَّن مشفراً بتجزئة
+                  SHA-256 على الخادم):
                 </p>
-                <div className="rounded border border-border bg-canvas p-2.5 font-mono-audit text-xs break-all text-ink-primary">
+                <div className="rounded-xl border border-border bg-canvas p-3 font-mono-audit text-xs break-all text-ink-primary">
                   {publishedShareUrl}
                 </div>
                 <div className="flex justify-end gap-2">
@@ -300,17 +315,17 @@ export function FinalReportViewer({ assessmentId }: { assessmentId: string }) {
                       setCopiedLink(true);
                       setTimeout(() => setCopiedLink(false), 1500);
                     }}
-                    className="inline-flex items-center gap-1 rounded bg-brand px-3.5 py-2 text-xs font-semibold text-white"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#0B182E] px-4 py-2 text-xs font-bold text-white dark:bg-cyan-500 dark:text-[#071120]"
                   >
                     {copiedLink ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-                    {copiedLink ? 'Copied' : 'Copy Share Link'}
+                    {copiedLink ? 'تم النسخ' : 'نسخ رابط المشاركة'}
                   </button>
                   <button
                     type="button"
                     onClick={() => setShowPublish(false)}
-                    className="rounded border border-border px-3.5 py-2 text-xs font-semibold text-ink-secondary"
+                    className="rounded-xl border border-border px-4 py-2 text-xs font-semibold text-ink-secondary hover:text-ink-primary"
                   >
-                    Done
+                    إغلاق
                   </button>
                 </div>
               </div>
@@ -318,14 +333,14 @@ export function FinalReportViewer({ assessmentId }: { assessmentId: string }) {
               <form onSubmit={handlePublishSnapshot} className="space-y-3.5">
                 <div>
                   <label className="mb-1 block text-xs font-semibold text-ink-secondary">
-                    Version Label
+                    رقم الإصدار · Version Label
                   </label>
                   <input
                     type="text"
                     required
                     value={versionLabel}
                     onChange={(e) => setVersionLabel(e.target.value)}
-                    className="w-full rounded border border-border bg-canvas px-3 py-2 font-mono-audit text-xs text-ink-primary"
+                    className="w-full rounded-xl border border-border bg-canvas px-3 py-2 font-mono-audit text-xs text-ink-primary focus:border-brand focus:outline-none"
                   />
                 </div>
 
@@ -334,14 +349,15 @@ export function FinalReportViewer({ assessmentId }: { assessmentId: string }) {
                     type="checkbox"
                     checked={enableShare}
                     onChange={(e) => setEnableShare(e.target.checked)}
+                    className="accent-[#0D9488]"
                   />
-                  Generate Time-Limited Client Share Link (14 Days)
+                  إنشاء رابط مشاركة مؤقت للعميل (14 يوماً)
                 </label>
 
                 {enableShare && (
                   <div>
                     <label className="mb-1 block text-xs font-semibold text-ink-secondary">
-                      Access Passcode (Recommended — 6 digits)
+                      رمز المرور · Access Passcode (موصى به — 6 أرقام)
                     </label>
                     <input
                       type="text"
@@ -349,7 +365,7 @@ export function FinalReportViewer({ assessmentId }: { assessmentId: string }) {
                       value={passcode}
                       onChange={(e) => setPasscode(e.target.value)}
                       placeholder="246810"
-                      className="w-full rounded border border-border bg-canvas px-3 py-2 font-mono-audit text-xs text-ink-primary"
+                      className="w-full rounded-xl border border-border bg-canvas px-3 py-2 font-mono-audit text-xs text-ink-primary focus:border-brand focus:outline-none"
                     />
                   </div>
                 )}
@@ -358,15 +374,16 @@ export function FinalReportViewer({ assessmentId }: { assessmentId: string }) {
                   <button
                     type="button"
                     onClick={() => setShowPublish(false)}
-                    className="rounded border border-border px-4 py-2 text-xs font-semibold text-ink-secondary"
+                    className="rounded-xl border border-border px-4 py-2 text-xs font-semibold text-ink-secondary hover:text-ink-primary"
                   >
-                    Cancel
+                    إلغاء
                   </button>
                   <button
                     type="submit"
-                    className="rounded bg-brand px-4 py-2 text-xs font-semibold text-white hover:bg-brand-hover"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#0B182E] px-4 py-2 text-xs font-bold text-white hover:bg-[#14284B] dark:bg-cyan-500 dark:text-[#071120]"
                   >
-                    Freeze &amp; Publish
+                    <Download className="h-3.5 w-3.5" />
+                    تجميد ونشر النسخة
                   </button>
                 </div>
               </form>

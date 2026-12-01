@@ -16,6 +16,7 @@ interface MetricGroup {
   key: keyof Cvss31Metrics;
   title: string;
   description: string;
+  highlightAmberOnHigh?: boolean;
   options: MetricOption[];
 }
 
@@ -25,10 +26,10 @@ const BASE_GROUPS: MetricGroup[] = [
     title: 'Attack Vector (AV)',
     description: 'Context by which vulnerability exploitation is possible.',
     options: [
-      { value: 'N', label: 'Network (N)', hint: 'Remotely exploitable across OSI Layer 3+ (0.85)' },
-      { value: 'A', label: 'Adjacent (A)', hint: 'Same shared physical or logical network (0.62)' },
-      { value: 'L', label: 'Local (L)', hint: 'Requires local shell/file access or user action (0.55)' },
-      { value: 'P', label: 'Physical (P)', hint: 'Requires physical interaction with target (0.20)' },
+      { value: 'N', label: 'شبكة · Network', hint: 'Remotely exploitable across OSI Layer 3+ (0.85)' },
+      { value: 'A', label: 'مجاور · Adjacent', hint: 'Same shared physical or logical network (0.62)' },
+      { value: 'L', label: 'محلي · Local', hint: 'Requires local shell/file access or user action (0.55)' },
+      { value: 'P', label: 'فيزيائي · Physical', hint: 'Requires physical interaction with target (0.20)' },
     ],
   },
   {
@@ -36,8 +37,8 @@ const BASE_GROUPS: MetricGroup[] = [
     title: 'Attack Complexity (AC)',
     description: 'Conditions beyond attacker control required to exploit.',
     options: [
-      { value: 'L', label: 'Low (L)', hint: 'No specialized access conditions exist (0.77)' },
-      { value: 'H', label: 'High (H)', hint: 'Requires race condition or specific config (0.44)' },
+      { value: 'L', label: 'منخفضة · Low', hint: 'No specialized access conditions exist (0.77)' },
+      { value: 'H', label: 'عالية · High', hint: 'Requires race condition or specific config (0.44)' },
     ],
   },
   {
@@ -45,9 +46,9 @@ const BASE_GROUPS: MetricGroup[] = [
     title: 'Privileges Required (PR)',
     description: 'Level of privileges an attacker must possess before exploiting.',
     options: [
-      { value: 'N', label: 'None (N)', hint: 'Unauthenticated attacker (0.85)' },
-      { value: 'L', label: 'Low (L)', hint: 'Basic user privileges required (0.62 / 0.68 S:C)' },
-      { value: 'H', label: 'High (H)', hint: 'Administrative privileges required (0.27 / 0.50 S:C)' },
+      { value: 'N', label: 'بلا · None', hint: 'Unauthenticated attacker (0.85)' },
+      { value: 'L', label: 'منخفضة · Low', hint: 'Basic user privileges required (0.62 / 0.68 S:C)' },
+      { value: 'H', label: 'عالية · High', hint: 'Administrative privileges required (0.27 / 0.50 S:C)' },
     ],
   },
   {
@@ -55,8 +56,8 @@ const BASE_GROUPS: MetricGroup[] = [
     title: 'User Interaction (UI)',
     description: 'Whether a separate human user must participate.',
     options: [
-      { value: 'N', label: 'None (N)', hint: 'Exploited without any user interaction (0.85)' },
-      { value: 'R', label: 'Required (R)', hint: 'Victim must take action e.g. click link (0.62)' },
+      { value: 'N', label: 'لا يوجد · None', hint: 'Exploited without any user interaction (0.85)' },
+      { value: 'R', label: 'مطلوب · Required', hint: 'Victim must take action e.g. click link (0.62)' },
     ],
   },
   {
@@ -64,38 +65,41 @@ const BASE_GROUPS: MetricGroup[] = [
     title: 'Scope (S)',
     description: 'Whether vulnerability impacts resources beyond its security scope.',
     options: [
-      { value: 'U', label: 'Unchanged (U)', hint: 'Impacts only the vulnerable authorization authority' },
-      { value: 'C', label: 'Changed (C)', hint: 'Impacts resources managed by another authority (1.08x)' },
+      { value: 'U', label: 'غير متغير · Unchanged', hint: 'Impacts only the vulnerable authorization authority' },
+      { value: 'C', label: 'متغير · Changed', hint: 'Impacts resources managed by another authority (1.08x)' },
     ],
   },
   {
     key: 'C',
     title: 'Confidentiality (C)',
     description: 'Impact to confidentiality of information resources.',
+    highlightAmberOnHigh: true,
     options: [
-      { value: 'N', label: 'None (N)', hint: 'No loss of confidentiality (0.00)' },
-      { value: 'L', label: 'Low (L)', hint: 'Some restricted data disclosed (0.22)' },
-      { value: 'H', label: 'High (H)', hint: 'Total or critical data disclosure (0.56)' },
+      { value: 'N', label: 'بلا · None', hint: 'No loss of confidentiality (0.00)' },
+      { value: 'L', label: 'منخفضة · Low', hint: 'Some restricted data disclosed (0.22)' },
+      { value: 'H', label: 'عالية · High', hint: 'Total or critical data disclosure (0.56)' },
     ],
   },
   {
     key: 'I',
     title: 'Integrity (I)',
     description: 'Impact to trustworthiness and veracity of information.',
+    highlightAmberOnHigh: true,
     options: [
-      { value: 'N', label: 'None (N)', hint: 'No loss of integrity (0.00)' },
-      { value: 'L', label: 'Low (L)', hint: 'Limited data modification possible (0.22)' },
-      { value: 'H', label: 'High (H)', hint: 'Complete loss of integrity/protection (0.56)' },
+      { value: 'N', label: 'بلا · None', hint: 'No loss of integrity (0.00)' },
+      { value: 'L', label: 'منخفضة · Low', hint: 'Limited data modification possible (0.22)' },
+      { value: 'H', label: 'عالية · High', hint: 'Complete loss of integrity/protection (0.56)' },
     ],
   },
   {
     key: 'A',
     title: 'Availability (A)',
     description: 'Impact to accessibility of the impacted component.',
+    highlightAmberOnHigh: true,
     options: [
-      { value: 'N', label: 'None (N)', hint: 'No impact to availability (0.00)' },
-      { value: 'L', label: 'Low (L)', hint: 'Reduced performance or intermittent outage (0.22)' },
-      { value: 'H', label: 'High (H)', hint: 'Total denial of service / shutdown (0.56)' },
+      { value: 'N', label: 'بلا · None', hint: 'No impact to availability (0.00)' },
+      { value: 'L', label: 'منخفضة · Low', hint: 'Reduced performance or intermittent outage (0.22)' },
+      { value: 'H', label: 'عالية · High', hint: 'Total denial of service / shutdown (0.56)' },
     ],
   },
 ];
@@ -198,7 +202,7 @@ function MetricRow({
   return (
     <div className="space-y-1.5">
       <div className="flex items-center gap-1.5">
-        <span className="text-xs font-semibold text-ink-primary">{group.title}</span>
+        <span className="text-xs font-bold text-ink-primary">{group.title}</span>
         <Tooltip.Root>
           <Tooltip.Trigger asChild>
             <button type="button" className="text-ink-secondary hover:text-brand">
@@ -208,7 +212,7 @@ function MetricRow({
           <Tooltip.Portal>
             <Tooltip.Content
               sideOffset={6}
-              className="z-50 max-w-xs rounded-md bg-ink-primary px-2.5 py-1.5 text-[11px] text-surface shadow-md"
+              className="z-50 max-w-xs rounded-lg bg-[#0B1220] px-2.5 py-1.5 text-[11px] text-white shadow-lg"
             >
               {group.description}
             </Tooltip.Content>
@@ -216,9 +220,16 @@ function MetricRow({
         </Tooltip.Root>
       </div>
 
-      <div className="flex flex-wrap gap-1.5">
+      {/* Rounded-full Segmented Pill Track (Images 8 & 10) */}
+      <div className="inline-flex flex-wrap gap-1 rounded-full border border-border/80 bg-subtle p-1">
         {group.options.map((opt) => {
           const selected = value === opt.value;
+          const isAmberHighlight = selected && group.highlightAmberOnHigh && opt.value === 'H';
+
+          const activeClasses = isAmberHighlight
+            ? 'bg-[#0F766E] text-white shadow-sm dark:bg-[#F59E0B] dark:text-[#1A1002] dark:shadow-[0_0_16px_rgba(245,158,11,0.45)]'
+            : 'bg-[#0F766E] text-white shadow-sm dark:bg-[#06B6D4] dark:text-[#04141C] dark:shadow-[0_0_16px_rgba(34,211,238,0.45)]';
+
           return (
             <Tooltip.Root key={opt.value}>
               <Tooltip.Trigger asChild>
@@ -226,10 +237,10 @@ function MetricRow({
                   type="button"
                   disabled={disabled}
                   onClick={() => onChange(group.key, opt.value)}
-                  className={`rounded-md border px-2.5 py-1.5 text-xs font-medium transition ${
+                  className={`rounded-full px-3 py-1 text-[11px] font-bold transition ${
                     selected
-                      ? 'border-brand bg-brand text-white shadow-xs'
-                      : 'border-border bg-canvas text-ink-secondary hover:border-brand/60 hover:text-ink-primary'
+                      ? activeClasses
+                      : 'text-ink-secondary hover:bg-surface/80 hover:text-ink-primary'
                   } disabled:cursor-not-allowed disabled:opacity-60`}
                 >
                   {opt.label}
@@ -238,7 +249,7 @@ function MetricRow({
               <Tooltip.Portal>
                 <Tooltip.Content
                   sideOffset={5}
-                  className="z-50 max-w-xs rounded bg-ink-primary px-2 py-1 text-[11px] text-surface shadow"
+                  className="z-50 max-w-xs rounded-lg bg-[#0B1220] px-2.5 py-1 text-[11px] text-white shadow-lg"
                 >
                   {opt.hint}
                 </Tooltip.Content>
@@ -269,17 +280,17 @@ export function CvssCalculatorWidget({
 
   return (
     <Tooltip.Provider delayDuration={150}>
-      <div className="space-y-4 rounded-lg border border-border bg-surface p-4">
-        <div className="flex items-center justify-between border-b border-border pb-2.5">
+      <div className="space-y-4 rounded-2xl border border-border bg-surface p-5 shadow-card">
+        <div className="flex items-center justify-between border-b border-border pb-3">
           <div>
-            <h3 className="font-display text-sm font-bold text-ink-primary">
-              Interactive CVSS v3.1 Calculator
+            <h3 className="font-display text-sm font-extrabold text-ink-primary">
+              حاسبة CVSS v3.1 التفاعلية
             </h3>
             <p className="text-xs text-ink-secondary">
               FIRST.org Base, Temporal &amp; Environmental scoring (Server-Verified)
             </p>
           </div>
-          <span className="rounded bg-brand-soft px-2 py-0.5 font-mono-audit text-[11px] font-bold text-brand">
+          <span className="rounded-full bg-brand-soft px-3 py-1 font-mono-audit text-[11px] font-bold text-brand">
             CVSS v3.1
           </span>
         </div>
@@ -298,15 +309,18 @@ export function CvssCalculatorWidget({
         </div>
 
         {/* Collapsible Temporal & Environmental Accordion */}
-        <Accordion.Root type="multiple" className="divide-y divide-border rounded-md border border-border">
+        <Accordion.Root
+          type="multiple"
+          className="divide-y divide-border overflow-hidden rounded-xl border border-border"
+        >
           <Accordion.Item value="temporal">
             <Accordion.Header>
-              <Accordion.Trigger className="group flex w-full items-center justify-between bg-subtle/50 px-3.5 py-2.5 text-start text-xs font-semibold text-ink-primary hover:bg-subtle">
-                <span>Temporal Score Metrics (Optional — E, RL, RC)</span>
+              <Accordion.Trigger className="group flex w-full items-center justify-between bg-subtle/60 px-4 py-2.5 text-start text-xs font-bold text-ink-primary hover:bg-subtle">
+                <span>المقاييس الزمنية · Temporal Metrics (اختياري — E, RL, RC)</span>
                 <ChevronDown className="h-4 w-4 text-ink-secondary transition-transform group-data-[state=open]:rotate-180" />
               </Accordion.Trigger>
             </Accordion.Header>
-            <Accordion.Content className="grid grid-cols-1 gap-3.5 p-3.5 md:grid-cols-2">
+            <Accordion.Content className="grid grid-cols-1 gap-3.5 p-4 md:grid-cols-2">
               {TEMPORAL_GROUPS.map((group) => (
                 <MetricRow
                   key={group.key}
@@ -321,12 +335,12 @@ export function CvssCalculatorWidget({
 
           <Accordion.Item value="environmental">
             <Accordion.Header>
-              <Accordion.Trigger className="group flex w-full items-center justify-between bg-subtle/50 px-3.5 py-2.5 text-start text-xs font-semibold text-ink-primary hover:bg-subtle">
-                <span>Environmental Score Metrics (Optional — CR, IR, AR, MS)</span>
+              <Accordion.Trigger className="group flex w-full items-center justify-between bg-subtle/60 px-4 py-2.5 text-start text-xs font-bold text-ink-primary hover:bg-subtle">
+                <span>المقاييس البيئية · Environmental Metrics (اختياري — CR, IR, AR, MS)</span>
                 <ChevronDown className="h-4 w-4 text-ink-secondary transition-transform group-data-[state=open]:rotate-180" />
               </Accordion.Trigger>
             </Accordion.Header>
-            <Accordion.Content className="grid grid-cols-1 gap-3.5 p-3.5 md:grid-cols-2">
+            <Accordion.Content className="grid grid-cols-1 gap-3.5 p-4 md:grid-cols-2">
               {ENV_GROUPS.map((group) => (
                 <MetricRow
                   key={group.key}

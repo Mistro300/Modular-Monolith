@@ -3,10 +3,14 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
+  Activity,
   FileBarChart2,
+  Filter,
+  Gauge,
+  Layers,
   Plus,
-  Server,
   ShieldAlert,
+  ShieldCheck,
   Upload,
 } from 'lucide-react';
 import { FindingStatus, Severity } from '@vulnops/shared-types';
@@ -82,31 +86,50 @@ export function SeverityDashboard({ assessmentId }: { assessmentId: string }) {
 
   const riskGaugeOption = useMemo<echarts.EChartsOption>(() => {
     const score = data?.kpis.overallRiskScore ?? 0;
-    const color =
-      score >= 70 ? '#991B1B' : score >= 40 ? '#C2410C' : score >= 15 ? '#D97706' : '#047857';
     return {
       series: [
         {
           type: 'gauge',
-          startAngle: 180,
-          endAngle: 0,
+          startAngle: 195,
+          endAngle: -15,
           min: 0,
           max: 100,
-          radius: '105%',
-          center: ['50%', '74%'],
-          progress: { show: true, width: 14, itemStyle: { color } },
-          axisLine: { lineStyle: { width: 14, color: [[1, '#EEF1F5']] } },
+          radius: '108%',
+          center: ['50%', '72%'],
+          progress: {
+            show: true,
+            width: 13,
+            roundCap: true,
+            itemStyle: {
+              color: {
+                type: 'linear',
+                x: 0,
+                y: 0,
+                x2: 1,
+                y2: 0,
+                colorStops: [
+                  { offset: 0, color: '#0F2C4C' },
+                  { offset: 0.45, color: '#14B8A6' },
+                  { offset: 1, color: '#F59E0B' },
+                ],
+              },
+            },
+          },
+          axisLine: {
+            roundCap: true,
+            lineStyle: { width: 13, color: [[1, 'rgba(148,163,184,0.22)']] },
+          },
           pointer: { show: false },
           axisTick: { show: false },
           splitLine: { show: false },
           axisLabel: { show: false },
           detail: {
             valueAnimation: false,
-            offsetCenter: [0, '-12%'],
-            fontSize: 26,
-            fontWeight: 700,
+            offsetCenter: [0, '-8%'],
+            fontSize: 28,
+            fontWeight: 800,
             fontFamily: 'JetBrains Mono, monospace',
-            color,
+            color: 'inherit',
             formatter: '{value}',
           },
           data: [{ value: score }],
@@ -119,21 +142,44 @@ export function SeverityDashboard({ assessmentId }: { assessmentId: string }) {
     const rows = data?.owaspCoverage ?? [];
     return {
       tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
-      grid: { left: 90, right: 24, top: 10, bottom: 24 },
-      xAxis: { type: 'value', minInterval: 1 },
+      grid: { left: 78, right: 20, top: 8, bottom: 24 },
+      xAxis: {
+        type: 'value',
+        minInterval: 1,
+        splitLine: { lineStyle: { color: 'rgba(148,163,184,0.16)' } },
+        axisLabel: { color: '#64748B', fontFamily: 'JetBrains Mono, monospace', fontSize: 10 },
+      },
       yAxis: {
         type: 'category',
         inverse: true,
-        data: rows.map((r) => r.code),
-        axisLabel: { fontFamily: 'JetBrains Mono, monospace', fontSize: 11 },
+        data: rows.map((r) => r.code.split(':')[0]),
+        axisLine: { show: false },
+        axisTick: { show: false },
+        axisLabel: { color: '#64748B', fontFamily: 'JetBrains Mono, monospace', fontSize: 11, fontWeight: 700 },
       },
       series: [
         {
-          name: 'Findings',
+          name: 'الثغرات',
           type: 'bar',
-          barWidth: 14,
+          barWidth: 11,
+          showBackground: true,
+          backgroundStyle: { color: 'rgba(148,163,184,0.12)', borderRadius: 6 },
           data: rows.map((r) => r.count),
-          itemStyle: { color: '#1E3A5F', borderRadius: [0, 4, 4, 0] },
+          itemStyle: {
+            borderRadius: 6,
+            color: {
+              type: 'linear',
+              x: 0,
+              y: 0,
+              x2: 1,
+              y2: 0,
+              colorStops: [
+                { offset: 0, color: '#0F2442' },
+                { offset: 0.65, color: '#0D9488' },
+                { offset: 1, color: '#22D3EE' },
+              ],
+            },
+          },
         },
       ],
     };
@@ -150,25 +196,33 @@ export function SeverityDashboard({ assessmentId }: { assessmentId: string }) {
     ];
     return {
       tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
-      legend: { bottom: 0, textStyle: { fontSize: 11 } },
-      grid: { left: 40, right: 16, top: 14, bottom: 38 },
-      xAxis: { type: 'category', data: keys },
-      yAxis: { type: 'value', minInterval: 1 },
+      legend: { bottom: 0, textStyle: { color: '#64748B', fontSize: 11 } },
+      grid: { left: 36, right: 16, top: 14, bottom: 36 },
+      xAxis: {
+        type: 'category',
+        data: keys,
+        axisLine: { lineStyle: { color: 'rgba(148,163,184,0.25)' } },
+        axisLabel: { color: '#64748B', fontFamily: 'JetBrains Mono, monospace', fontSize: 10 },
+      },
+      yAxis: {
+        type: 'value',
+        minInterval: 1,
+        splitLine: { lineStyle: { color: 'rgba(148,163,184,0.16)' } },
+        axisLabel: { color: '#64748B', fontFamily: 'JetBrains Mono, monospace', fontSize: 10 },
+      },
       series: [
         {
-          name: 'Open',
+          name: 'مفتوحة (Open)',
           type: 'bar',
-          stack: 'total',
-          barWidth: 28,
-          itemStyle: { color: '#C2410C' },
+          barWidth: 18,
+          itemStyle: { color: '#0F2C4C', borderRadius: [5, 5, 0, 0] },
           data: keys.map((k) => map?.[k]?.open ?? 0),
         },
         {
-          name: 'Closed / Resolved',
+          name: 'مغلقة / محلولة (Closed)',
           type: 'bar',
-          stack: 'total',
-          barWidth: 28,
-          itemStyle: { color: '#047857' },
+          barWidth: 18,
+          itemStyle: { color: '#14B8A6', borderRadius: [5, 5, 0, 0] },
           data: keys.map((k) => map?.[k]?.closed ?? 0),
         },
       ],
@@ -178,15 +232,15 @@ export function SeverityDashboard({ assessmentId }: { assessmentId: string }) {
   if (loading) {
     return (
       <div className="mx-auto max-w-7xl space-y-5">
-        <div className="h-16 animate-pulse rounded-lg bg-surface" />
+        <div className="h-16 animate-pulse rounded-2xl bg-surface" />
         <div className="grid grid-cols-1 gap-4 md:grid-cols-4">
           {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="h-32 animate-pulse rounded-lg border border-border bg-surface" />
+            <div key={i} className="h-36 animate-pulse rounded-2xl border border-border bg-surface" />
           ))}
         </div>
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          <div className="h-72 animate-pulse rounded-lg border border-border bg-surface" />
-          <div className="h-72 animate-pulse rounded-lg border border-border bg-surface" />
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+          <div className="h-72 animate-pulse rounded-2xl border border-border bg-surface" />
+          <div className="h-72 animate-pulse rounded-2xl border border-border bg-surface" />
         </div>
       </div>
     );
@@ -194,65 +248,75 @@ export function SeverityDashboard({ assessmentId }: { assessmentId: string }) {
 
   if (!data) {
     return (
-      <div className="rounded-lg border border-border bg-surface p-10 text-center text-sm text-ink-secondary">
-        Unable to load dashboard analytics for this assessment.
+      <div className="rounded-2xl border border-border bg-surface p-10 text-center text-sm text-ink-secondary">
+        تعذّر تحميل بيانات لوحة ملخص الخطورة لهذا المشروع.
       </div>
     );
   }
 
   const { kpis } = data;
+  const riskLabelAr =
+    kpis.overallRiskLabel === 'CRITICAL'
+      ? 'حرجة'
+      : kpis.overallRiskLabel === 'HIGH'
+        ? 'عالية'
+        : kpis.overallRiskLabel === 'MODERATE'
+          ? 'متوسطة'
+          : 'منخفضة';
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6">
-      {/* Header & Quick Actions */}
-      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border pb-4">
+    <div className="mx-auto max-w-7xl space-y-5">
+      {/* Top Executive Header (Images 2 & 9) */}
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2">
-            <span className="font-mono-audit text-xs font-semibold text-brand">
+          <h1 className="font-arabic text-xl font-extrabold text-ink-primary sm:text-2xl">
+            {data.assessment.title}
+          </h1>
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            <span className="rounded-full bg-subtle px-3 py-0.5 font-display text-xs font-bold text-ink-primary">
               {data.assessment.organization.name}
             </span>
             <ClassificationBadge level={data.assessment.classification} />
           </div>
-          <h1 className="mt-1 font-display text-2xl font-bold text-ink-primary">
-            {data.assessment.title}
-          </h1>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <Link
+            href={`/assessments/${assessmentId}/report`}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-surface px-3.5 py-2 text-xs font-bold text-ink-primary shadow-xs transition hover:border-brand-accent"
+          >
+            <FileBarChart2 className="h-4 w-4 text-brand-accent" /> التقرير النهائي و PDF
+          </Link>
           {!isClientViewer && (
             <>
               <Link
-                href={`/assessments/${assessmentId}/findings/new`}
-                className="inline-flex items-center gap-1.5 rounded-md bg-brand px-3.5 py-2 text-xs font-semibold text-white hover:bg-brand-hover"
+                href={`/assessments/${assessmentId}/import`}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-surface px-3.5 py-2 text-xs font-bold text-ink-primary shadow-xs transition hover:border-brand-accent"
               >
-                <Plus className="h-4 w-4" /> New Finding
+                <Upload className="h-4 w-4 text-brand-accent" /> استيراد فحص
               </Link>
               <Link
-                href={`/assessments/${assessmentId}/import`}
-                className="inline-flex items-center gap-1.5 rounded-md border border-border bg-surface px-3.5 py-2 text-xs font-semibold text-ink-primary hover:border-brand"
+                href={`/assessments/${assessmentId}/findings/new`}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#0B182E] px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-[#14284A] dark:bg-gradient-to-r dark:from-cyan-400 dark:to-indigo-500 dark:text-slate-950"
               >
-                <Upload className="h-4 w-4 text-brand" /> Import Scan
+                <Plus className="h-4 w-4" /> ثغرة جديدة
               </Link>
             </>
           )}
-          <Link
-            href={`/assessments/${assessmentId}/report`}
-            className="inline-flex items-center gap-1.5 rounded-md border border-brand bg-brand-soft px-3.5 py-2 text-xs font-semibold text-brand hover:bg-brand hover:text-white"
-          >
-            <FileBarChart2 className="h-4 w-4" /> Final Report &amp; PDF
-          </Link>
         </div>
       </div>
 
-      {/* Global Filter Bar */}
-      <div className="flex flex-wrap items-center gap-3 rounded-lg border border-border bg-surface p-3">
-        <span className="text-xs font-semibold text-ink-secondary">Filter Posture:</span>
+      {/* Compact Filter Strip */}
+      <div className="flex flex-wrap items-center gap-2.5">
+        <span className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-surface px-3 py-1.5 text-xs font-bold text-ink-secondary shadow-xs">
+          <Filter className="h-3.5 w-3.5 text-brand-accent" /> Filter
+        </span>
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="rounded-md border border-border bg-canvas px-3 py-1.5 text-xs text-ink-primary"
+          className="rounded-xl border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-ink-primary shadow-xs focus:border-brand-accent focus:outline-none"
         >
-          <option value="">All Lifecycle Statuses</option>
+          <option value="">جميع حالات المعالجة</option>
           {Object.values(FindingStatus).map((st) => (
             <option key={st} value={st}>
               {st}
@@ -263,12 +327,12 @@ export function SeverityDashboard({ assessmentId }: { assessmentId: string }) {
         <select
           value={assetFilter}
           onChange={(e) => setAssetFilter(e.target.value)}
-          className="rounded-md border border-border bg-canvas px-3 py-1.5 font-mono-audit text-xs text-ink-primary"
+          className="rounded-xl border border-border bg-surface px-3 py-1.5 font-mono-audit text-xs font-semibold text-ink-primary shadow-xs focus:border-brand-accent focus:outline-none"
         >
           <option value="">All Scoped Assets ({data.assets.length})</option>
           {data.assets.map((a) => (
             <option key={a.id} value={a.id}>
-              {a.identifier} ({a.assetType})
+              {a.identifier}
             </option>
           ))}
         </select>
@@ -280,214 +344,200 @@ export function SeverityDashboard({ assessmentId }: { assessmentId: string }) {
               setStatusFilter('');
               setAssetFilter('');
             }}
-            className="text-xs font-semibold text-brand hover:underline"
+            className="text-xs font-bold text-brand-accent hover:underline"
           >
-            Reset Filters
+            إعادة ضبط
           </button>
         )}
       </div>
 
       {kpis.totalFindings === 0 ? (
-        <div className="rounded-lg border border-dashed border-border bg-surface p-12 text-center">
+        <div className="rounded-2xl border border-dashed border-border bg-surface p-12 text-center">
           <ShieldAlert className="mx-auto mb-2 h-8 w-8 text-ink-secondary" />
-          <p className="text-sm font-semibold text-ink-primary">
-            No findings match the active filter criteria.
-          </p>
-          {!isClientViewer && (
-            <p className="mt-1 text-xs text-ink-secondary">
-              Add a manual vulnerability or import an Nmap / Burp / OWASP ZAP scan to populate
-              executive metrics.
-            </p>
-          )}
+          <p className="text-sm font-bold text-ink-primary">لا توجد ثغرات مطابقة للتصفية الحالية.</p>
         </div>
       ) : (
         <>
-          {/* KPI Summary Row */}
-          <div className="kpi-grid grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
-            {/* Risk Posture Gauge */}
-            <div className="rounded-lg border border-border bg-surface p-4">
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-semibold text-ink-secondary">Overall Risk Posture</span>
-                <span className="rounded bg-subtle px-2 py-0.5 font-mono-audit text-[10px] font-bold text-ink-primary">
-                  {kpis.overallRiskLabel}
+          {/* 4 Rounded KPI Cards (Images 2 & 9) */}
+          <div className="kpi-grid grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            {/* 1. Overall Risk Gauge */}
+            <div className="rounded-2xl border border-border bg-surface p-4 shadow-card">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-extrabold text-ink-primary">حالة الخطورة العامة</span>
+                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-[#0F2442] to-[#0D9488] text-cyan-200">
+                  <Gauge className="h-4 w-4" />
                 </span>
               </div>
-              <EChartBox option={riskGaugeOption} height={110} />
+              <div className="relative text-ink-primary">
+                <EChartBox option={riskGaugeOption} height={106} />
+                <div className="-mt-3 text-center">
+                  <span className="inline-block rounded-full bg-amber-400/90 px-3 py-0.5 text-[11px] font-extrabold text-slate-900">
+                    {riskLabelAr}
+                  </span>
+                </div>
+              </div>
             </div>
 
-            {/* 5-Level Severity Distribution */}
-            <div className="flex flex-col justify-between rounded-lg border border-border bg-surface p-4">
+            {/* 2. Total Findings + Compact Pills */}
+            <div className="flex flex-col justify-between rounded-2xl border border-border bg-surface p-4 shadow-card">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-ink-secondary">
-                  Total Findings ({kpis.totalFindings})
+                <span className="text-xs font-extrabold text-ink-primary">إجمالي الثغرات</span>
+                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-[#1E3A5F] to-[#3B82F6] text-sky-100">
+                  <Layers className="h-4 w-4" />
                 </span>
               </div>
-              <div className="mt-3 grid grid-cols-5 gap-1.5 text-center">
-                {[
-                  { label: 'CRIT', count: kpis.severityCounts.CRITICAL, cls: 'bg-severity-criticalSolidBg text-severity-criticalSolidFg' },
-                  { label: 'HIGH', count: kpis.severityCounts.HIGH, cls: 'bg-severity-highBg text-severity-highFg' },
-                  { label: 'MED', count: kpis.severityCounts.MEDIUM, cls: 'bg-severity-mediumBg text-severity-mediumFg' },
-                  { label: 'LOW', count: kpis.severityCounts.LOW, cls: 'bg-severity-lowBg text-severity-lowFg' },
-                  { label: 'INFO', count: kpis.severityCounts.INFO, cls: 'bg-severity-infoBg text-severity-infoFg' },
-                ].map((b) => (
-                  <div key={b.label} className={`rounded-md py-2 ${b.cls}`}>
-                    <div className="text-[9px] font-bold">{b.label}</div>
-                    <div className="font-mono-audit text-lg font-extrabold">{b.count}</div>
-                  </div>
+              <div className="my-2 font-mono-audit text-3xl font-extrabold text-ink-primary">
+                {kpis.totalFindings}
+              </div>
+              <div className="flex flex-wrap gap-1.5 font-mono-audit text-[10px] font-bold">
+                <span className="rounded-full bg-[#A11D33] px-2.5 py-0.5 text-white">
+                  CRIT:{kpis.severityCounts.CRITICAL}
+                </span>
+                <span className="rounded-full bg-[#EA580C] px-2.5 py-0.5 text-white">
+                  HIGH:{kpis.severityCounts.HIGH}
+                </span>
+                <span className="rounded-full bg-[#F59E0B] px-2.5 py-0.5 text-slate-950">
+                  MED:{kpis.severityCounts.MEDIUM}
+                </span>
+                <span className="rounded-full bg-[#22C55E]/25 px-2.5 py-0.5 text-emerald-700 dark:text-emerald-300">
+                  LOW:{kpis.severityCounts.LOW}
+                </span>
+                <span className="rounded-full bg-sky-500/20 px-2.5 py-0.5 text-sky-700 dark:text-sky-300">
+                  INFO:{kpis.severityCounts.INFO}
+                </span>
+              </div>
+            </div>
+
+            {/* 3. CVSS v3.1 Metrics */}
+            <div className="flex flex-col justify-between rounded-2xl border border-border bg-surface p-4 shadow-card">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-extrabold text-ink-primary">مقاييس CVSS v3.1</span>
+                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-[#0F2442] to-[#1D4ED8] text-blue-100">
+                  <ShieldCheck className="h-4 w-4" />
+                </span>
+              </div>
+              <div className="mt-3 space-y-1.5">
+                <div className="flex items-baseline justify-between">
+                  <span className="text-xs font-semibold text-ink-secondary">الأعلى (Max):</span>
+                  <span className="font-mono-audit text-2xl font-extrabold text-ink-primary">
+                    {kpis.maxCvssScore.toFixed(1)}
+                  </span>
+                </div>
+                <div className="flex items-baseline justify-between border-t border-border pt-1.5">
+                  <span className="text-xs font-semibold text-ink-secondary">المتوسط (Avg):</span>
+                  <span className="font-mono-audit text-lg font-bold text-brand-accent">
+                    {kpis.avgCvssScore.toFixed(1)}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* 4. Remediation Progress */}
+            <div className="flex flex-col justify-between rounded-2xl border border-border bg-surface p-4 shadow-card">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-extrabold text-ink-primary">تقدم معالجة الثغرات</span>
+                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-[#0F2C4C] to-[#0D9488] text-teal-200">
+                  <Activity className="h-4 w-4" />
+                </span>
+              </div>
+              <div className="my-2 font-mono-audit text-3xl font-extrabold text-ink-primary">
+                {kpis.remediationProgress}%
+              </div>
+              <div className="h-3 w-full overflow-hidden rounded-full bg-subtle">
+                <div
+                  style={{ width: `${kpis.remediationProgress}%` }}
+                  className="h-full rounded-full bg-gradient-to-r from-[#0F2C4C] via-[#0D9488] to-[#2DD4BF] shadow-[0_0_12px_rgba(45,212,191,0.55)]"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* 2 Apache ECharts Cards */}
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+            <div className="chart-card rounded-2xl border border-border bg-surface p-5 shadow-card">
+              <h2 className="mb-3 font-arabic text-sm font-extrabold text-ink-primary">
+                توزيع أهم 10 ثغرات <span className="font-mono-audit text-brand-accent">OWASP:2021</span>
+              </h2>
+              <EChartBox option={owaspChartOption} height={260} />
+            </div>
+
+            <div className="chart-card rounded-2xl border border-border bg-surface p-5 shadow-card">
+              <h2 className="mb-3 font-arabic text-sm font-extrabold text-ink-primary">
+                الخطورة مقابل حالة المعالجة (مفتوحة ضد مغلقة)
+              </h2>
+              <EChartBox option={sevStatusOption} height={260} />
+            </div>
+          </div>
+
+          {/* Bottom 2 Cards: Priority Findings + Top Vulnerable Assets */}
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
+            {/* Priority Findings */}
+            <div className="rounded-2xl border border-border bg-surface p-5 shadow-card">
+              <div className="mb-3 flex items-center justify-between">
+                <h2 className="font-arabic text-sm font-extrabold text-ink-primary">
+                  الثغرات الحرجة والعالية ذات الأولوية
+                </h2>
+                <Link
+                  href={`/assessments/${assessmentId}/findings`}
+                  className="text-xs font-bold text-brand-accent hover:underline"
+                >
+                  عرض الكل &larr;
+                </Link>
+              </div>
+              <div className="divide-y divide-border">
+                {data.priorityFindings.map((f) => (
+                  <Link
+                    key={f.id}
+                    href={`/assessments/${assessmentId}/findings/${f.id}`}
+                    className="flex items-center justify-between gap-3 py-3 transition hover:bg-subtle/40"
+                  >
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="font-mono-audit text-xs font-extrabold text-brand dark:text-cyan-300">
+                          {f.findingCode}
+                        </span>
+                        <LifecycleBadge status={f.status} />
+                      </div>
+                      <div className="mt-0.5 truncate text-xs font-bold text-ink-primary">
+                        {f.title}
+                      </div>
+                    </div>
+                    <SeverityBadge severity={f.severity} score={f.finalScore} solid />
+                  </Link>
                 ))}
               </div>
             </div>
 
-            {/* CVSS Score Metrics */}
-            <div className="flex flex-col justify-between rounded-lg border border-border bg-surface p-4">
-              <span className="text-xs font-semibold text-ink-secondary">CVSS v3.1 Metrics</span>
-              <div className="mt-2 grid grid-cols-2 gap-3">
-                <div className="rounded-md bg-subtle/60 p-3">
-                  <div className="text-[11px] text-ink-secondary">Highest CVSS</div>
-                  <div className="font-mono-audit text-2xl font-extrabold text-severity-criticalFg">
-                    {kpis.maxCvssScore.toFixed(1)}
-                  </div>
-                </div>
-                <div className="rounded-md bg-subtle/60 p-3">
-                  <div className="text-[11px] text-ink-secondary">Average CVSS</div>
-                  <div className="font-mono-audit text-2xl font-extrabold text-brand">
-                    {kpis.avgCvssScore.toFixed(1)}
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Remediation Progress */}
-            <div className="flex flex-col justify-between rounded-lg border border-border bg-surface p-4">
-              <span className="text-xs font-semibold text-ink-secondary">
-                Remediation Progress
-              </span>
-              <div className="my-2">
-                <div className="flex items-baseline justify-between">
-                  <span className="font-mono-audit text-3xl font-extrabold text-lifecycle-resolvedFg">
-                    {kpis.remediationProgress}%
-                  </span>
-                  <span className="text-[11px] text-ink-secondary">Resolved / Accepted</span>
-                </div>
-                <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-subtle">
-                  <div
-                    style={{ width: `${kpis.remediationProgress}%` }}
-                    className="h-full rounded-full bg-lifecycle-resolvedFg"
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Apache ECharts Row */}
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-            <div className="chart-card rounded-lg border border-border bg-surface p-4">
-              <h2 className="mb-2 font-display text-sm font-bold text-ink-primary">
-                OWASP Top 10:2021 Distribution
-              </h2>
-              <EChartBox option={owaspChartOption} height={270} />
-            </div>
-
-            <div className="chart-card rounded-lg border border-border bg-surface p-4">
-              <h2 className="mb-2 font-display text-sm font-bold text-ink-primary">
-                Severity vs. Lifecycle Status (Open vs. Closed)
-              </h2>
-              <EChartBox option={sevStatusOption} height={270} />
-            </div>
-          </div>
-
-          {/* Bottom Grid: Top Vulnerable Assets + Priority Findings Feed */}
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
             {/* Top Vulnerable Assets */}
-            <div className="rounded-lg border border-border bg-surface">
-              <div className="flex items-center gap-2 border-b border-border px-4 py-3">
-                <Server className="h-4 w-4 text-brand" />
-                <h2 className="font-display text-sm font-bold text-ink-primary">
-                  Top Vulnerable Assets
-                </h2>
-              </div>
-              <table className="w-full text-start text-xs">
-                <thead>
-                  <tr className="border-b border-border bg-subtle/60 text-ink-secondary">
-                    <th className="px-4 py-2.5 text-start font-semibold">Asset</th>
-                    <th className="px-3 py-2.5 text-center font-semibold">Total</th>
-                    <th className="px-3 py-2.5 text-center font-semibold">Crit/High</th>
-                    <th className="px-3 py-2.5 text-end font-semibold">Max CVSS</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-border">
-                  {data.topVulnerableAssets.map((a) => (
-                    <tr key={a.assetId} className="hover:bg-subtle/30">
-                      <td className="px-4 py-2.5">
-                        <div className="font-mono-audit font-semibold text-ink-primary">
-                          {a.identifier}
-                        </div>
-                        <div className="text-[10px] text-ink-secondary">{a.assetType}</div>
-                      </td>
-                      <td className="px-3 py-2.5 text-center font-mono-audit font-bold">
-                        {a.total}
-                      </td>
-                      <td className="px-3 py-2.5 text-center font-mono-audit">
-                        <span className="text-severity-criticalFg">{a.critical}C</span> /{' '}
-                        <span className="text-severity-highFg">{a.high}H</span>
-                      </td>
-                      <td className="px-3 py-2.5 text-end font-mono-audit font-bold text-brand">
-                        {a.maxCvss.toFixed(1)}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-
-            {/* Priority Critical & High Findings Feed */}
-            <div className="rounded-lg border border-border bg-surface">
-              <div className="flex items-center justify-between border-b border-border px-4 py-3">
-                <div className="flex items-center gap-2">
-                  <ShieldAlert className="h-4 w-4 text-severity-criticalFg" />
-                  <h2 className="font-display text-sm font-bold text-ink-primary">
-                    Priority Critical &amp; High Findings
-                  </h2>
-                </div>
-                <Link
-                  href={`/assessments/${assessmentId}/findings`}
-                  className="text-xs font-semibold text-brand hover:underline"
-                >
-                  View All &rarr;
-                </Link>
-              </div>
+            <div className="rounded-2xl border border-border bg-surface p-5 shadow-card">
+              <h2 className="mb-3 font-arabic text-sm font-extrabold text-ink-primary">
+                الأصول الأكثر عرضة للخطر
+              </h2>
               <div className="divide-y divide-border">
-                {data.priorityFindings.length === 0 ? (
-                  <div className="p-6 text-center text-xs text-ink-secondary">
-                    No Critical or High findings in this scope.
-                  </div>
-                ) : (
-                  data.priorityFindings.map((f) => (
-                    <Link
-                      key={f.id}
-                      href={`/assessments/${assessmentId}/findings/${f.id}`}
-                      className="flex items-center justify-between gap-3 px-4 py-3 transition hover:bg-subtle/40"
+                {data.topVulnerableAssets.map((a) => {
+                  const tag =
+                    a.critical > 0
+                      ? { text: 'معرضة بشدة', cls: 'text-severity-criticalFg' }
+                      : a.high > 0 || a.maxCvss >= 5
+                        ? { text: 'أولوية متابعة', cls: 'text-severity-highFg' }
+                        : { text: 'مراقبة دورية', cls: 'text-ink-secondary' };
+                  return (
+                    <div
+                      key={a.assetId}
+                      className="flex items-center justify-between gap-3 py-3 text-xs"
                     >
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-2">
-                          <span className="font-mono-audit text-xs font-bold text-brand">
-                            {f.findingCode}
-                          </span>
-                          <span className="font-mono-audit text-[11px] text-ink-secondary">
-                            {f.owaspCategory}
-                          </span>
-                        </div>
-                        <div className="truncate text-xs font-semibold text-ink-primary">
-                          {f.title}
-                        </div>
+                      <span className="font-mono-audit font-bold text-ink-primary">
+                        {a.identifier.replace(/^https?:\/\//, '')}
+                      </span>
+                      <div className="flex items-center gap-3">
+                        <span className={`font-bold ${tag.cls}`}>{tag.text}</span>
+                        <span className="rounded-full bg-subtle px-2.5 py-0.5 font-mono-audit text-[11px] font-bold text-ink-primary">
+                          CVSS {a.maxCvss.toFixed(1)}
+                        </span>
                       </div>
-                      <div className="flex shrink-0 items-center gap-2">
-                        <LifecycleBadge status={f.status} />
-                        <SeverityBadge severity={f.severity} score={f.finalScore} />
-                      </div>
-                    </Link>
-                  ))
-                )}
+                    </div>
+                  );
+                })}
               </div>
             </div>
           </div>

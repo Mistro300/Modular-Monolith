@@ -7,17 +7,22 @@ import { useTranslations } from 'next-intl';
 export function SeverityBadge({
   severity,
   score,
-  solidCritical = true,
+  solid = true,
 }: {
   severity: Severity | string;
   score?: number | string;
-  solidCritical?: boolean;
+  solid?: boolean;
 }) {
   const t = useTranslations('severity');
-  const styles: Record<string, string> = {
-    CRITICAL: solidCritical
-      ? 'bg-severity-criticalSolidBg text-severity-criticalSolidFg border-transparent'
-      : 'bg-severity-criticalBg text-severity-criticalFg border-severity-criticalFg/25',
+  const solidStyles: Record<string, string> = {
+    CRITICAL: 'bg-[#A11D33] text-white border-transparent shadow-xs',
+    HIGH: 'bg-[#EA580C] text-white border-transparent shadow-xs',
+    MEDIUM: 'bg-[#D97706] text-white border-transparent shadow-xs',
+    LOW: 'bg-[#0D9488] text-white border-transparent shadow-xs',
+    INFO: 'bg-[#475569] text-white border-transparent shadow-xs',
+  };
+  const softStyles: Record<string, string> = {
+    CRITICAL: 'bg-severity-criticalBg text-severity-criticalFg border-severity-criticalFg/25',
     HIGH: 'bg-severity-highBg text-severity-highFg border-severity-highFg/25',
     MEDIUM: 'bg-severity-mediumBg text-severity-mediumFg border-severity-mediumFg/25',
     LOW: 'bg-severity-lowBg text-severity-lowFg border-severity-lowFg/25',
@@ -28,14 +33,16 @@ export function SeverityBadge({
     ? t(severity as Severity)
     : severity;
 
+  const palette = solid ? solidStyles : softStyles;
+
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded border px-2.5 py-0.5 text-xs font-semibold ${
-        styles[severity] ?? styles.INFO
+      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${
+        palette[severity] ?? palette.INFO
       }`}
     >
       {score !== undefined && (
-        <span className="font-mono-audit font-bold">{Number(score).toFixed(1)}</span>
+        <span className="font-mono-audit font-extrabold">{Number(score).toFixed(1)}</span>
       )}
       <span>{label}</span>
     </span>
@@ -68,7 +75,7 @@ export function LifecycleBadge({ status }: { status: FindingStatus | string }) {
 
   return (
     <span
-      className={`inline-flex items-center rounded px-2 py-0.5 text-xs font-medium ${
+      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
         styles[status] ?? styles.DRAFT
       }`}
     >
@@ -80,13 +87,13 @@ export function LifecycleBadge({ status }: { status: FindingStatus | string }) {
 export function ClassificationBadge({ level }: { level: ClassificationLevel | string }) {
   if (level === 'TLP_AMBER') {
     return (
-      <span className="inline-flex items-center rounded bg-doc-tlpAmberBg px-2.5 py-0.5 font-mono-audit text-xs font-bold text-doc-tlpAmberFg">
+      <span className="inline-flex items-center gap-1 rounded-full bg-[#F59E0B]/20 px-2.5 py-0.5 font-mono-audit text-[11px] font-bold text-[#B45309] ring-1 ring-[#F59E0B]/40 dark:text-[#FCD34D]">
         TLP:AMBER
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center rounded bg-doc-confidentialBg px-2.5 py-0.5 font-mono-audit text-xs font-bold text-doc-confidentialFg">
+    <span className="inline-flex items-center rounded-full bg-doc-confidentialBg px-2.5 py-0.5 font-mono-audit text-[11px] font-bold text-doc-confidentialFg ring-1 ring-doc-confidentialFg/25">
       CONFIDENTIAL
     </span>
   );

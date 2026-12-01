@@ -2,7 +2,14 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, Building2, Calendar, Plus } from 'lucide-react';
+import {
+  FileBarChart2,
+  FolderLock,
+  LayoutDashboard,
+  Plus,
+  Search,
+  SlidersHorizontal,
+} from 'lucide-react';
 import { GlobalRole, Severity } from '@vulnops/shared-types';
 import { ClassificationBadge } from '@/components/ui/Badges';
 import { apiFetch } from '@/lib/api-client';
@@ -28,41 +35,35 @@ function MiniStackedSeverityBar({ counts }: { counts: Record<Severity, number> }
   const total =
     counts.CRITICAL + counts.HIGH + counts.MEDIUM + counts.LOW + counts.INFO;
   if (total === 0) {
-    return (
-      <div className="h-2.5 w-full overflow-hidden rounded-full bg-subtle">
-        <div className="h-full w-full bg-subtle" />
-      </div>
-    );
+    return <div className="h-2.5 w-full rounded-full bg-subtle" />;
   }
 
   const segments: Array<{ key: Severity; color: string; count: number }> = [
-    { key: Severity.CRITICAL, color: 'bg-[#991B1B]', count: counts.CRITICAL },
-    { key: Severity.HIGH, color: 'bg-[#C2410C]', count: counts.HIGH },
-    { key: Severity.MEDIUM, color: 'bg-[#D97706]', count: counts.MEDIUM },
-    { key: Severity.LOW, color: 'bg-[#0369A1]', count: counts.LOW },
-    { key: Severity.INFO, color: 'bg-[#64748B]', count: counts.INFO },
+    { key: Severity.CRITICAL, color: 'bg-[#DC2626]', count: counts.CRITICAL },
+    { key: Severity.HIGH, color: 'bg-[#F97316]', count: counts.HIGH },
+    { key: Severity.MEDIUM, color: 'bg-[#FACC15]', count: counts.MEDIUM },
+    { key: Severity.LOW, color: 'bg-[#22C55E]', count: counts.LOW },
+    { key: Severity.INFO, color: 'bg-[#3B82F6]', count: counts.INFO },
   ];
 
   return (
-    <div className="space-y-1.5">
-      <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-subtle">
+    <div className="space-y-2">
+      <div className="flex h-2.5 w-full gap-0.5 overflow-hidden rounded-full bg-subtle">
         {segments.map((s) =>
           s.count > 0 ? (
             <div
               key={s.key}
               title={`${s.key}: ${s.count}`}
               style={{ width: `${(s.count / total) * 100}%` }}
-              className={`${s.color} h-full`}
+              className={`${s.color} h-full first:rounded-s-full last:rounded-e-full`}
             />
           ) : null,
         )}
       </div>
-      <div className="flex flex-wrap gap-2 font-mono-audit text-[11px]">
-        <span className="text-severity-criticalFg">C:{counts.CRITICAL}</span>
-        <span className="text-severity-highFg">H:{counts.HIGH}</span>
-        <span className="text-severity-mediumFg">M:{counts.MEDIUM}</span>
-        <span className="text-severity-lowFg">L:{counts.LOW}</span>
-        <span className="text-severity-infoFg">I:{counts.INFO}</span>
+      <div className="text-xs font-medium text-ink-secondary">
+        {total} ثغرات: حرج: <strong>{counts.CRITICAL}</strong>، عالٍ:{' '}
+        <strong>{counts.HIGH}</strong>، متوسط: <strong>{counts.MEDIUM}</strong>، منخفض:{' '}
+        <strong>{counts.LOW}</strong>، معلوماتي: <strong>{counts.INFO}</strong>
       </div>
     </div>
   );
@@ -71,6 +72,11 @@ function MiniStackedSeverityBar({ counts }: { counts: Record<Severity, number> }
 export function AssessmentsDirectory() {
   const { user } = useAuth();
   const [assessments, setAssessments] = useState<AssessmentCardData[]>([]);
+  const [scopedAssets, setScopedAssets] = useState<string[]>([
+    'portal.fintrust.example',
+    'api.fintrust.example',
+    '203.0.113.42',
+  ]);
   const [loading, setLoading] = useState(true);
   const [showCreate, setShowCreate] = useState(false);
   const [orgs, setOrgs] = useState<Array<{ id: string; name: string }>>([]);
@@ -85,6 +91,15 @@ export function AssessmentsDirectory() {
     try {
       const list = await apiFetch<AssessmentCardData[]>('/assessments');
       setAssessments(list);
+      if (list[0]) {
+        apiFetch<Array<{ identifier: string }>>(`/assessments/${list[0].id}/assets`)
+          .then((al) => {
+            if (al.length > 0) {
+              setScopedAssets(al.map((x) => x.identifier.replace(/^https?:\/\//, '')));
+            }
+          })
+          .catch(() => {});
+      }
     } finally {
       setLoading(false);
     }
@@ -122,123 +137,173 @@ export function AssessmentsDirectory() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
+      {/* Header matching Image 3 */}
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p className="font-mono-audit text-xs font-semibold uppercase tracking-wider text-brand">
-            OWASP Top 10 &amp; CVSS v3.1 Portfolio
+          <p className="font-mono-audit text-[11px] font-bold uppercase tracking-widest text-ink-secondary">
+            OWASP TOP 10 &amp; CVSS V3.1 PORTFOLIO
           </p>
-          <h1 className="font-display text-2xl font-bold text-ink-primary">
-            Assessments Directory
+          <h1 className="mt-1 font-arabic text-2xl font-extrabold text-ink-primary sm:text-3xl">
+            دليل المشاريع <span className="text-ink-secondary">·</span>{' '}
+            <span className="font-display">Assessments Directory</span>
           </h1>
         </div>
         {canCreate && (
           <button
             type="button"
             onClick={() => setShowCreate(true)}
-            className="inline-flex items-center gap-1.5 rounded-md bg-brand px-4 py-2 text-xs font-semibold text-white transition hover:bg-brand-hover"
+            className="inline-flex items-center gap-2 rounded-xl bg-[#0B182E] px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#14284A] dark:bg-cyan-500 dark:text-slate-950"
           >
-            <Plus className="h-4 w-4" /> New Assessment
+            <Plus className="h-4 w-4 text-cyan-300 dark:text-slate-950" /> تقييم جديد
           </button>
         )}
       </div>
 
       {loading ? (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          {[1, 2].map((n) => (
-            <div key={n} className="h-48 animate-pulse rounded-lg border border-border bg-surface" />
-          ))}
-        </div>
-      ) : assessments.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-border bg-surface p-12 text-center text-sm text-ink-secondary">
-          No assessments assigned to your account yet.
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+          <div className="h-72 animate-pulse rounded-2xl border border-border bg-surface lg:col-span-2" />
+          <div className="h-72 animate-pulse rounded-2xl border border-dashed border-border bg-surface" />
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
           {assessments.map((a) => (
             <div
               key={a.id}
-              className="flex flex-col justify-between rounded-lg border border-border bg-surface p-5 shadow-xs transition hover:border-brand/60"
+              className="flex flex-col justify-between rounded-2xl border border-border bg-surface p-6 shadow-card transition hover:border-brand-accent/50 lg:col-span-2"
             >
               <div>
-                <div className="mb-2 flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink-secondary">
-                    <Building2 className="h-3.5 w-3.5 text-brand" />
-                    {a.organization.name}
-                  </span>
-                  <div className="flex items-center gap-1.5">
-                    <ClassificationBadge level={a.classification} />
-                    <span className="rounded bg-subtle px-2 py-0.5 font-mono-audit text-[10px] font-semibold text-ink-secondary">
-                      {a.status}
-                    </span>
+                <div className="flex flex-wrap items-start justify-between gap-4">
+                  <div className="flex-1 space-y-2.5">
+                    <h2 className="font-arabic text-lg font-extrabold leading-snug text-ink-primary">
+                      {a.title}
+                    </h2>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="rounded-full bg-[#13355B] px-3 py-1 font-display text-[11px] font-bold text-white">
+                        {a.organization.name}
+                      </span>
+                      <ClassificationBadge level={a.classification} />
+                      <span className="rounded-full bg-amber-100 px-3 py-0.5 text-[11px] font-semibold text-amber-900 dark:bg-amber-900/30 dark:text-amber-200">
+                        قيد المراجعة \ {a.status}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* 3D-style Locked Folder Icon Tile (Image 3) */}
+                  <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#1B3A5C] via-[#13536B] to-[#0D9488] text-cyan-200 shadow-lg">
+                    <FolderLock className="h-8 w-8" />
                   </div>
                 </div>
 
-                <h2 className="font-display text-base font-bold text-ink-primary">{a.title}</h2>
-                <p className="mt-1 line-clamp-2 text-xs text-ink-secondary">{a.scopeSummary}</p>
-
-                <div className="mt-4">
-                  <div className="mb-1 flex items-center justify-between text-[11px] text-ink-secondary">
-                    <span>Severity Distribution ({a._count.findings} findings)</span>
-                    <span className="font-mono-audit">
-                      Max CVSS: <strong>{a.maxCvssScore.toFixed(1)}</strong> · Remediated:{' '}
-                      <strong>{a.remediationRate}%</strong>
-                    </span>
+                {/* Scoped Assets Chips */}
+                <div className="mt-5 space-y-2">
+                  <div className="font-display text-xs font-bold text-ink-secondary">
+                    Scoped Assets
                   </div>
+                  <div className="flex flex-wrap gap-2">
+                    {scopedAssets.slice(0, 4).map((asset) => (
+                      <span
+                        key={asset}
+                        className="rounded-full border border-border bg-subtle/70 px-3 py-1 font-mono-audit text-[11px] font-semibold text-ink-primary"
+                      >
+                        {asset}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                {/* CVSS Max & Remediation Pill Strip */}
+                <div className="mt-4 flex items-center gap-2 rounded-xl border border-border bg-subtle/60 px-3.5 py-2 text-xs font-semibold text-ink-primary">
+                  <SlidersHorizontal className="h-3.5 w-3.5 text-brand-accent" />
+                  <span>
+                    الحد الأقصى لـ <span className="font-mono-audit">CVSS: {a.maxCvssScore.toFixed(1)}</span>{' '}
+                    · المعالجة: <span className="font-mono-audit">{a.remediationRate}%</span>
+                  </span>
+                </div>
+
+                {/* 5-Segment Mini Stacked Severity Bar */}
+                <div className="mt-4">
                   <MiniStackedSeverityBar counts={a.severityCounts} />
                 </div>
               </div>
 
-              <div className="mt-5 flex items-center justify-between border-t border-border pt-3">
-                <span className="inline-flex items-center gap-1 font-mono-audit text-[11px] text-ink-secondary">
-                  <Calendar className="h-3.5 w-3.5" />
-                  {new Date(a.startDate).toLocaleDateString()}
-                </span>
+              {/* Footer: Date + 3 Clean Icon Action Buttons */}
+              <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+                <div className="text-xs text-ink-secondary">
+                  <div className="font-bold text-ink-primary">
+                    {new Date(a.startDate).toLocaleDateString('ar-EG', {
+                      day: 'numeric',
+                      month: 'long',
+                      year: 'numeric',
+                    })}
+                  </div>
+                  <div className="font-mono-audit text-[11px]">
+                    {a.startDate.slice(0, 10).replace(/-/g, '/')}
+                  </div>
+                </div>
 
                 <div className="flex items-center gap-2">
                   <Link
                     href={`/assessments/${a.id}/dashboard`}
-                    className="inline-flex items-center gap-1 rounded border border-border bg-canvas px-2.5 py-1 text-xs font-semibold text-ink-primary hover:border-brand"
+                    className="flex flex-col items-center gap-1 rounded-xl border border-border bg-subtle/60 px-3.5 py-2 text-[11px] font-bold text-ink-primary transition hover:border-brand-accent hover:bg-brand-soft"
                   >
-                    Dashboard
-                  </Link>
-                  <Link
-                    href={`/assessments/${a.id}/report`}
-                    className="inline-flex items-center gap-1 rounded border border-border bg-canvas px-2.5 py-1 text-xs font-semibold text-brand hover:border-brand"
-                  >
-                    Report
+                    <LayoutDashboard className="h-4 w-4 text-brand dark:text-cyan-300" />
+                    <span>لوحة التحكم</span>
                   </Link>
                   <Link
                     href={`/assessments/${a.id}/findings`}
-                    className="inline-flex items-center gap-1 rounded bg-brand px-3 py-1 text-xs font-semibold text-white hover:bg-brand-hover"
+                    className="flex flex-col items-center gap-1 rounded-xl border border-border bg-subtle/60 px-3.5 py-2 text-[11px] font-bold text-ink-primary transition hover:border-brand-accent hover:bg-brand-soft"
                   >
-                    Findings
-                    <ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" />
+                    <Search className="h-4 w-4 text-brand dark:text-cyan-300" />
+                    <span>الثغرات</span>
+                  </Link>
+                  <Link
+                    href={`/assessments/${a.id}/report`}
+                    className="flex flex-col items-center gap-1 rounded-xl border border-border bg-subtle/60 px-3.5 py-2 text-[11px] font-bold text-ink-primary transition hover:border-brand-accent hover:bg-brand-soft"
+                  >
+                    <FileBarChart2 className="h-4 w-4 text-brand dark:text-cyan-300" />
+                    <span>التقرير</span>
                   </Link>
                 </div>
               </div>
             </div>
           ))}
+
+          {/* Dashed Quick-Create Card (Image 3 Right/End) */}
+          {canCreate && (
+            <button
+              type="button"
+              onClick={() => setShowCreate(true)}
+              className="flex min-h-[280px] flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-border bg-surface/60 p-6 text-center transition hover:border-brand-accent hover:bg-brand-soft/40"
+            >
+              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-subtle text-ink-secondary">
+                <Plus className="h-6 w-6" />
+              </span>
+              <span className="font-arabic text-sm font-bold text-ink-primary">
+                إضافة تقييم أمني جديد
+              </span>
+            </button>
+          )}
         </div>
       )}
 
       {showCreate && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-xs">
           <form
             onSubmit={handleCreateAssessment}
-            className="w-full max-w-lg space-y-4 rounded-xl border border-border bg-surface p-6 shadow-xl"
+            className="w-full max-w-lg space-y-4 rounded-2xl border border-border bg-surface p-6 shadow-2xl"
           >
-            <h2 className="font-display text-base font-bold text-ink-primary">
-              Create New Security Assessment
+            <h2 className="font-arabic text-base font-extrabold text-ink-primary">
+              إنشاء تقييم أمني جديد
             </h2>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-ink-secondary">
-                Client Organization
+              <label className="mb-1 block text-xs font-bold text-ink-secondary">
+                الجهة / العميل
               </label>
               <select
                 required
                 value={newOrgId}
                 onChange={(e) => setNewOrgId(e.target.value)}
-                className="w-full rounded-md border border-border bg-canvas px-3 py-2 text-sm text-ink-primary"
+                className="w-full rounded-xl border border-border bg-canvas px-3 py-2 text-sm text-ink-primary"
               >
                 {orgs.map((o) => (
                   <option key={o.id} value={o.id}>
@@ -248,44 +313,44 @@ export function AssessmentsDirectory() {
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-ink-secondary">
-                Assessment Title
+              <label className="mb-1 block text-xs font-bold text-ink-secondary">
+                عنوان المشروع
               </label>
               <input
                 type="text"
                 required
                 value={newTitle}
                 onChange={(e) => setNewTitle(e.target.value)}
-                placeholder="Q1 2027 Web & API OWASP Assessment"
-                className="w-full rounded-md border border-border bg-canvas px-3 py-2 text-sm text-ink-primary"
+                placeholder="تقييم أمن تطبيق الويب والـ API — Q1 2027"
+                className="w-full rounded-xl border border-border bg-canvas px-3 py-2 text-sm text-ink-primary"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-ink-secondary">
-                Scope Summary
+              <label className="mb-1 block text-xs font-bold text-ink-secondary">
+                نطاق الفحص (Scope Summary)
               </label>
               <textarea
                 rows={3}
                 required
                 value={newScope}
                 onChange={(e) => setNewScope(e.target.value)}
-                placeholder="Domains, APIs, IP ranges, and testing constraints..."
-                className="w-full rounded-md border border-border bg-canvas p-2.5 text-sm text-ink-primary"
+                placeholder="النطاقات، الـ APIs، عناوين IP المستهدفة..."
+                className="w-full rounded-xl border border-border bg-canvas p-2.5 text-sm text-ink-primary"
               />
             </div>
             <div className="flex justify-end gap-2 pt-2">
               <button
                 type="button"
                 onClick={() => setShowCreate(false)}
-                className="rounded-md border border-border px-4 py-2 text-xs font-semibold text-ink-secondary"
+                className="rounded-xl border border-border px-4 py-2 text-xs font-bold text-ink-secondary"
               >
-                Cancel
+                إلغاء
               </button>
               <button
                 type="submit"
-                className="rounded-md bg-brand px-4 py-2 text-xs font-semibold text-white hover:bg-brand-hover"
+                className="rounded-xl bg-[#0B182E] px-4 py-2 text-xs font-bold text-white hover:bg-[#14284A]"
               >
-                Create Assessment
+                حفظ وإنشاء
               </button>
             </div>
           </form>
