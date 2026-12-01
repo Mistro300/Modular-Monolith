@@ -1,0 +1,7 @@
+/assessments/*/findings/new /assessments/asmt_demo_fintrust_q4/findings/new/index.html 200
+/assessments/*/findings/* /assessments/asmt_demo_fintrust_q4/findings/fnd_demo_001/index.html 200
+/assessments/*/dashboard /assessments/asmt_demo_fintrust_q4/dashboard/index.html 200
+/assessments/*/findings /assessments/asmt_demo_fintrust_q4/findings/index.html 200
+/assessments/*/import /assessments/asmt_demo_fintrust_q4/import/index.html 200
+/assessments/*/report /assessments/asmt_demo_fintrust_q4/report/index.html 200
+/shared/* /shared/demo-fintrust-q4-2026-report-token/index.html 200

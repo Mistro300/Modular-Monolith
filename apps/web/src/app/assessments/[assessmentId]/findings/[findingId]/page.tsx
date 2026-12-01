@@ -1,14 +1,15 @@
-'use client';
+import { EditFindingRouteView } from '@/components/routes/AssessmentRouteViews';
 
-import { useParams } from 'next/navigation';
-import { AuditShell } from '@/components/shell/AuditShell';
-import { VulnerabilityForm } from '@/features/findings/VulnerabilityForm';
+export function generateStaticParams() {
+  return [
+    { assessmentId: 'asmt_demo_fintrust_q4', findingId: 'fnd_demo_001' },
+    { assessmentId: 'asmt_demo_fintrust_q4', findingId: 'fnd_demo_002' },
+    { assessmentId: 'asmt_demo_fintrust_q4', findingId: 'fnd_demo_003' },
+    { assessmentId: 'asmt_demo_fintrust_q4', findingId: 'fnd_demo_004' },
+    { assessmentId: 'asmt_demo_fintrust_q4', findingId: 'fnd_demo_005' },
+  ];
+}
 
 export default function EditFindingPage() {
-  const params = useParams<{ assessmentId: string; findingId: string }>();
-  return (
-    <AuditShell activeAssessmentId={params.assessmentId}>
-      <VulnerabilityForm assessmentId={params.assessmentId} findingId={params.findingId} />
-    </AuditShell>
-  );
+  return <EditFindingRouteView />;
 }

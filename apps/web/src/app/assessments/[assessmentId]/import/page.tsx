@@ -1,14 +1,9 @@
-'use client';
+import { ScanImportRouteView } from '@/components/routes/AssessmentRouteViews';
 
-import { useParams } from 'next/navigation';
-import { AuditShell } from '@/components/shell/AuditShell';
-import { ScanImportWizard } from '@/features/scan-import/ScanImportWizard';
+export function generateStaticParams() {
+  return [{ assessmentId: 'asmt_demo_fintrust_q4' }];
+}
 
 export default function AssessmentScanImportPage() {
-  const params = useParams<{ assessmentId: string }>();
-  return (
-    <AuditShell activeAssessmentId={params.assessmentId}>
-      <ScanImportWizard assessmentId={params.assessmentId} />
-    </AuditShell>
-  );
+  return <ScanImportRouteView />;
 }

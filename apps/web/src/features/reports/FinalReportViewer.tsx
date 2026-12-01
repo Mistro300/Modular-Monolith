@@ -10,7 +10,7 @@ import {
   Printer,
   Share2,
 } from 'lucide-react';
-import { apiFetch, getAccessToken } from '@/lib/api-client';
+import { apiFetch, getAccessToken, isStandaloneDemoActive } from '@/lib/api-client';
 import { useAuth } from '@/lib/auth-context';
 import { ReportDocumentSheet, ReportPayloadData } from './ReportDocumentSheet';
 
@@ -66,6 +66,10 @@ export function FinalReportViewer({ assessmentId }: { assessmentId: string }) {
   }, [assessmentId]);
 
   async function handleDownloadPdf() {
+    if (isStandaloneDemoActive()) {
+      window.print();
+      return;
+    }
     setError(null);
     setExportingPdf(true);
     try {

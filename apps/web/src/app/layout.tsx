@@ -1,8 +1,7 @@
 import type { Metadata } from 'next';
 import { IBM_Plex_Sans_Arabic, Inter, JetBrains_Mono, Plus_Jakarta_Sans } from 'next/font/google';
-import { NextIntlClientProvider } from 'next-intl';
-import { getLocale, getMessages } from 'next-intl/server';
 import { AuthProvider } from '@/lib/auth-context';
+import { ClientIntlProvider } from '@/lib/intl-provider';
 import '@/styles/tokens.css';
 
 const ibmPlexArabic = IBM_Plex_Sans_Arabic({
@@ -34,21 +33,18 @@ export const metadata: Metadata = {
   description: 'Swiss Audit Precision Vulnerability Assessment & Reporting Platform',
 };
 
-export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const locale = await getLocale();
-  const messages = await getMessages();
-  const dir = locale === 'ar' ? 'rtl' : 'ltr';
-
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html
-      lang={locale}
-      dir={dir}
+      lang="ar"
+      dir="rtl"
+      suppressHydrationWarning
       className={`${ibmPlexArabic.variable} ${plusJakarta.variable} ${inter.variable} ${jetbrainsMono.variable}`}
     >
-      <body className={locale === 'ar' ? 'font-arabic bg-canvas text-ink-primary' : 'font-sans bg-canvas text-ink-primary'}>
-        <NextIntlClientProvider messages={messages}>
+      <body className="font-arabic bg-canvas text-ink-primary">
+        <ClientIntlProvider>
           <AuthProvider>{children}</AuthProvider>
-        </NextIntlClientProvider>
+        </ClientIntlProvider>
       </body>
     </html>
   );

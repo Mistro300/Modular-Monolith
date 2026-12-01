@@ -17,9 +17,10 @@ import {
   Sun,
   Upload,
 } from 'lucide-react';
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { apiFetch } from '@/lib/api-client';
 import { useAuth } from '@/lib/auth-context';
+import { useAppLocale } from '@/lib/intl-provider';
 import { LoginGate } from '../auth/LoginGate';
 
 interface AssessmentSummaryItem {
@@ -37,7 +38,7 @@ export function AuditShell({
 }) {
   const { user, loading, isClientViewer, logout } = useAuth();
   const t = useTranslations();
-  const locale = useLocale();
+  const { locale, setLocale } = useAppLocale();
   const pathname = usePathname();
   const router = useRouter();
 
@@ -73,9 +74,7 @@ export function AuditShell({
   }
 
   function toggleLocale() {
-    const nextLocale = locale === 'ar' ? 'en' : 'ar';
-    document.cookie = `vulnops_locale=${nextLocale}; path=/; max-age=31536000; SameSite=Lax`;
-    router.refresh();
+    setLocale(locale === 'ar' ? 'en' : 'ar');
   }
 
   if (loading) {
