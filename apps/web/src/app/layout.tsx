@@ -1,21 +1,14 @@
 import type { Metadata } from 'next';
-import { IBM_Plex_Sans_Arabic, JetBrains_Mono, Plus_Jakarta_Sans } from 'next/font/google';
+import { JetBrains_Mono, Readex_Pro } from 'next/font/google';
 import { AuthProvider } from '@/lib/auth-context';
 import { ClientIntlProvider } from '@/lib/intl-provider';
 import '@/styles/tokens.css';
 
-// Approved Typography Stack (Image #11):
-// Arabic: IBM Plex Sans Arabic | English: Plus Jakarta Sans | Code & CVSS: JetBrains Mono
-const ibmPlexArabic = IBM_Plex_Sans_Arabic({
+// Typography Stack:
+// Arabic & English: Readex Pro | Code & CVSS: JetBrains Mono
+const readexPro = Readex_Pro({
   subsets: ['arabic', 'latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-ibm-plex-arabic',
-});
-
-const plusJakarta = Plus_Jakarta_Sans({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700', '800'],
-  variable: '--font-plus-jakarta',
+  variable: '--font-readex-pro',
 });
 
 const jetbrainsMono = JetBrains_Mono({
@@ -35,9 +28,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       lang="ar"
       dir="rtl"
       suppressHydrationWarning
-      className={`${ibmPlexArabic.variable} ${plusJakarta.variable} ${jetbrainsMono.variable}`}
+      className={`${readexPro.variable} ${jetbrainsMono.variable}`}
     >
-      <body className="font-arabic bg-canvas text-ink-primary antialiased">
+      <body className="font-sans bg-canvas text-ink-primary antialiased">
         <ClientIntlProvider>
           <AuthProvider>{children}</AuthProvider>
         </ClientIntlProvider>

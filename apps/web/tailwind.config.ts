@@ -64,24 +64,9 @@ const config: Config = {
         },
       },
       fontFamily: {
-        arabic: [
-          'var(--font-ibm-plex-arabic)',
-          'var(--font-plus-jakarta)',
-          '"IBM Plex Sans Arabic"',
-          'sans-serif',
-        ],
-        display: [
-          'var(--font-plus-jakarta)',
-          'var(--font-ibm-plex-arabic)',
-          '"Plus Jakarta Sans"',
-          'sans-serif',
-        ],
-        sans: [
-          'var(--font-plus-jakarta)',
-          'var(--font-ibm-plex-arabic)',
-          '"Plus Jakarta Sans"',
-          'sans-serif',
-        ],
+        arabic: ['var(--font-readex-pro)', '"Readex Pro"', 'sans-serif'],
+        display: ['var(--font-readex-pro)', '"Readex Pro"', 'sans-serif'],
+        sans: ['var(--font-readex-pro)', '"Readex Pro"', 'sans-serif'],
         mono: ['var(--font-jetbrains-mono)', '"JetBrains Mono"', 'Consolas', 'monospace'],
       },
       maxWidth: {
