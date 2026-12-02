@@ -23,6 +23,7 @@ import {
 } from '@/components/ui/Badges';
 import { apiFetch } from '@/lib/api-client';
 import { useAuth } from '@/lib/auth-context';
+import { useAppLocale } from '@/lib/intl-provider';
 
 interface DashboardData {
   assessment: {
@@ -67,6 +68,9 @@ interface DashboardData {
 
 export function SeverityDashboard({ assessmentId }: { assessmentId: string }) {
   const { isClientViewer } = useAuth();
+  const { locale } = useAppLocale();
+  const isAr = locale === 'ar';
+
   const [data, setData] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState('');
@@ -159,7 +163,7 @@ export function SeverityDashboard({ assessmentId }: { assessmentId: string }) {
       },
       series: [
         {
-          name: 'الثغرات',
+          name: isAr ? 'الثغرات' : 'Findings',
           type: 'bar',
           barWidth: 11,
           showBackground: true,
@@ -183,7 +187,7 @@ export function SeverityDashboard({ assessmentId }: { assessmentId: string }) {
         },
       ],
     };
-  }, [data]);
+  }, [data, isAr]);
 
   const sevStatusOption = useMemo<echarts.EChartsOption>(() => {
     const map = data?.severityVsStatus;
@@ -212,14 +216,14 @@ export function SeverityDashboard({ assessmentId }: { assessmentId: string }) {
       },
       series: [
         {
-          name: 'مفتوحة (Open)',
+          name: isAr ? 'مفتوحة (Open)' : 'Open',
           type: 'bar',
           barWidth: 18,
           itemStyle: { color: '#0F2C4C', borderRadius: [5, 5, 0, 0] },
           data: keys.map((k) => map?.[k]?.open ?? 0),
         },
         {
-          name: 'مغلقة / محلولة (Closed)',
+          name: isAr ? 'مغلقة / محلولة (Closed)' : 'Closed / Resolved',
           type: 'bar',
           barWidth: 18,
           itemStyle: { color: '#14B8A6', borderRadius: [5, 5, 0, 0] },
@@ -227,7 +231,7 @@ export function SeverityDashboard({ assessmentId }: { assessmentId: string }) {
         },
       ],
     };
-  }, [data]);
+  }, [data, isAr]);
 
   if (loading) {
     return (
@@ -249,27 +253,36 @@ export function SeverityDashboard({ assessmentId }: { assessmentId: string }) {
   if (!data) {
     return (
       <div className="rounded-2xl border border-border bg-surface p-10 text-center text-sm text-ink-secondary">
-        تعذّر تحميل بيانات لوحة ملخص الخطورة لهذا المشروع.
+        {isAr
+          ? 'تعذّر تحميل بيانات لوحة ملخص الخطورة لهذا المشروع.'
+          : 'Failed to load severity dashboard data for this assessment.'}
       </div>
     );
   }
 
   const { kpis } = data;
-  const riskLabelAr =
-    kpis.overallRiskLabel === 'CRITICAL'
+  const riskLabel = isAr
+    ? kpis.overallRiskLabel === 'CRITICAL'
       ? 'حرجة'
       : kpis.overallRiskLabel === 'HIGH'
         ? 'عالية'
         : kpis.overallRiskLabel === 'MODERATE'
           ? 'متوسطة'
-          : 'منخفضة';
+          : 'منخفضة'
+    : kpis.overallRiskLabel === 'CRITICAL'
+      ? 'Critical'
+      : kpis.overallRiskLabel === 'HIGH'
+        ? 'High'
+        : kpis.overallRiskLabel === 'MODERATE'
+          ? 'Moderate'
+          : 'Low';
 
   return (
     <div className="mx-auto max-w-7xl space-y-5">
-      {/* Top Executive Header (Images 2 & 9) */}
+      {/* Top Executive Header */}
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="font-arabic text-xl font-extrabold text-ink-primary sm:text-2xl">
+          <h1 className="font-display text-xl font-extrabold text-ink-primary sm:text-2xl">
             {data.assessment.title}
           </h1>
           <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -285,7 +298,8 @@ export function SeverityDashboard({ assessmentId }: { assessmentId: string }) {
             href={`/assessments/${assessmentId}/report`}
             className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-surface px-3.5 py-2 text-xs font-bold text-ink-primary shadow-xs transition hover:border-brand-accent"
           >
-            <FileBarChart2 className="h-4 w-4 text-brand-accent" /> التقرير النهائي و PDF
+            <FileBarChart2 className="h-4 w-4 text-brand-accent" />
+            {isAr ? 'التقرير النهائي و PDF' : 'Final Report & PDF'}
           </Link>
           {!isClientViewer && (
             <>
@@ -293,13 +307,15 @@ export function SeverityDashboard({ assessmentId }: { assessmentId: string }) {
                 href={`/assessments/${assessmentId}/import`}
                 className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-surface px-3.5 py-2 text-xs font-bold text-ink-primary shadow-xs transition hover:border-brand-accent"
               >
-                <Upload className="h-4 w-4 text-brand-accent" /> استيراد فحص
+                <Upload className="h-4 w-4 text-brand-accent" />
+                {isAr ? 'استيراد فحص' : 'Import Scan'}
               </Link>
               <Link
                 href={`/assessments/${assessmentId}/findings/new`}
                 className="inline-flex items-center gap-1.5 rounded-xl bg-[#0B182E] px-4 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-[#14284A] dark:bg-gradient-to-r dark:from-cyan-400 dark:to-indigo-500 dark:text-slate-950"
               >
-                <Plus className="h-4 w-4" /> ثغرة جديدة
+                <Plus className="h-4 w-4" />
+                {isAr ? 'ثغرة جديدة' : 'New Finding'}
               </Link>
             </>
           )}
@@ -309,14 +325,15 @@ export function SeverityDashboard({ assessmentId }: { assessmentId: string }) {
       {/* Compact Filter Strip */}
       <div className="flex flex-wrap items-center gap-2.5">
         <span className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-surface px-3 py-1.5 text-xs font-bold text-ink-secondary shadow-xs">
-          <Filter className="h-3.5 w-3.5 text-brand-accent" /> Filter
+          <Filter className="h-3.5 w-3.5 text-brand-accent" />
+          {isAr ? 'تصفية' : 'Filter'}
         </span>
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
           className="rounded-xl border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-ink-primary shadow-xs focus:border-brand-accent focus:outline-none"
         >
-          <option value="">جميع حالات المعالجة</option>
+          <option value="">{isAr ? 'جميع حالات المعالجة' : 'All Remediation Statuses'}</option>
           {Object.values(FindingStatus).map((st) => (
             <option key={st} value={st}>
               {st}
@@ -329,7 +346,11 @@ export function SeverityDashboard({ assessmentId }: { assessmentId: string }) {
           onChange={(e) => setAssetFilter(e.target.value)}
           className="rounded-xl border border-border bg-surface px-3 py-1.5 font-mono-audit text-xs font-semibold text-ink-primary shadow-xs focus:border-brand-accent focus:outline-none"
         >
-          <option value="">All Scoped Assets ({data.assets.length})</option>
+          <option value="">
+            {isAr
+              ? `كل الأصول (${data.assets.length})`
+              : `All Scoped Assets (${data.assets.length})`}
+          </option>
           {data.assets.map((a) => (
             <option key={a.id} value={a.id}>
               {a.identifier}
@@ -346,7 +367,7 @@ export function SeverityDashboard({ assessmentId }: { assessmentId: string }) {
             }}
             className="text-xs font-bold text-brand-accent hover:underline"
           >
-            إعادة ضبط
+            {isAr ? 'إعادة ضبط' : 'Reset'}
           </button>
         )}
       </div>
@@ -354,16 +375,22 @@ export function SeverityDashboard({ assessmentId }: { assessmentId: string }) {
       {kpis.totalFindings === 0 ? (
         <div className="rounded-2xl border border-dashed border-border bg-surface p-12 text-center">
           <ShieldAlert className="mx-auto mb-2 h-8 w-8 text-ink-secondary" />
-          <p className="text-sm font-bold text-ink-primary">لا توجد ثغرات مطابقة للتصفية الحالية.</p>
+          <p className="text-sm font-bold text-ink-primary">
+            {isAr
+              ? 'لا توجد ثغرات مطابقة للتصفية الحالية.'
+              : 'No findings match the current filter.'}
+          </p>
         </div>
       ) : (
         <>
-          {/* 4 Rounded KPI Cards (Images 2 & 9) */}
+          {/* 4 Rounded KPI Cards */}
           <div className="kpi-grid grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {/* 1. Overall Risk Gauge */}
             <div className="rounded-2xl border border-border bg-surface p-4 shadow-card">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-extrabold text-ink-primary">حالة الخطورة العامة</span>
+                <span className="text-xs font-extrabold text-ink-primary">
+                  {isAr ? 'حالة الخطورة العامة' : 'Overall Risk Posture'}
+                </span>
                 <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-[#0F2442] to-[#0D9488] text-cyan-200">
                   <Gauge className="h-4 w-4" />
                 </span>
@@ -372,7 +399,7 @@ export function SeverityDashboard({ assessmentId }: { assessmentId: string }) {
                 <EChartBox option={riskGaugeOption} height={106} />
                 <div className="-mt-3 text-center">
                   <span className="inline-block rounded-full bg-amber-400/90 px-3 py-0.5 text-[11px] font-extrabold text-slate-900">
-                    {riskLabelAr}
+                    {riskLabel}
                   </span>
                 </div>
               </div>
@@ -381,7 +408,9 @@ export function SeverityDashboard({ assessmentId }: { assessmentId: string }) {
             {/* 2. Total Findings + Compact Pills */}
             <div className="flex flex-col justify-between rounded-2xl border border-border bg-surface p-4 shadow-card">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-extrabold text-ink-primary">إجمالي الثغرات</span>
+                <span className="text-xs font-extrabold text-ink-primary">
+                  {isAr ? 'إجمالي الثغرات' : 'Total Findings'}
+                </span>
                 <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-[#1E3A5F] to-[#3B82F6] text-sky-100">
                   <Layers className="h-4 w-4" />
                 </span>
@@ -411,20 +440,26 @@ export function SeverityDashboard({ assessmentId }: { assessmentId: string }) {
             {/* 3. CVSS v3.1 Metrics */}
             <div className="flex flex-col justify-between rounded-2xl border border-border bg-surface p-4 shadow-card">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-extrabold text-ink-primary">مقاييس CVSS v3.1</span>
+                <span className="text-xs font-extrabold text-ink-primary">
+                  {isAr ? 'مقاييس CVSS v3.1' : 'CVSS v3.1 Metrics'}
+                </span>
                 <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-[#0F2442] to-[#1D4ED8] text-blue-100">
                   <ShieldCheck className="h-4 w-4" />
                 </span>
               </div>
               <div className="mt-3 space-y-1.5">
                 <div className="flex items-baseline justify-between">
-                  <span className="text-xs font-semibold text-ink-secondary">الأعلى (Max):</span>
+                  <span className="text-xs font-semibold text-ink-secondary">
+                    {isAr ? 'الأعلى (Max):' : 'Highest (Max):'}
+                  </span>
                   <span className="font-mono-audit text-2xl font-extrabold text-ink-primary">
                     {kpis.maxCvssScore.toFixed(1)}
                   </span>
                 </div>
                 <div className="flex items-baseline justify-between border-t border-border pt-1.5">
-                  <span className="text-xs font-semibold text-ink-secondary">المتوسط (Avg):</span>
+                  <span className="text-xs font-semibold text-ink-secondary">
+                    {isAr ? 'المتوسط (Avg):' : 'Average (Avg):'}
+                  </span>
                   <span className="font-mono-audit text-lg font-bold text-brand-accent">
                     {kpis.avgCvssScore.toFixed(1)}
                   </span>
@@ -435,7 +470,9 @@ export function SeverityDashboard({ assessmentId }: { assessmentId: string }) {
             {/* 4. Remediation Progress */}
             <div className="flex flex-col justify-between rounded-2xl border border-border bg-surface p-4 shadow-card">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-extrabold text-ink-primary">تقدم معالجة الثغرات</span>
+                <span className="text-xs font-extrabold text-ink-primary">
+                  {isAr ? 'تقدم معالجة الثغرات' : 'Remediation Progress'}
+                </span>
                 <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-[#0F2C4C] to-[#0D9488] text-teal-200">
                   <Activity className="h-4 w-4" />
                 </span>
@@ -455,15 +492,25 @@ export function SeverityDashboard({ assessmentId }: { assessmentId: string }) {
           {/* 2 Apache ECharts Cards */}
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
             <div className="chart-card rounded-2xl border border-border bg-surface p-5 shadow-card">
-              <h2 className="mb-3 font-arabic text-sm font-extrabold text-ink-primary">
-                توزيع أهم 10 ثغرات <span className="font-mono-audit text-brand-accent">OWASP:2021</span>
+              <h2 className="mb-3 font-display text-sm font-extrabold text-ink-primary">
+                {isAr ? (
+                  <>
+                    توزيع أهم 10 ثغرات <span className="font-mono-audit text-brand-accent">OWASP:2021</span>
+                  </>
+                ) : (
+                  <>
+                    <span className="font-mono-audit text-brand-accent">OWASP Top 10:2021</span> Distribution
+                  </>
+                )}
               </h2>
               <EChartBox option={owaspChartOption} height={260} />
             </div>
 
             <div className="chart-card rounded-2xl border border-border bg-surface p-5 shadow-card">
-              <h2 className="mb-3 font-arabic text-sm font-extrabold text-ink-primary">
-                الخطورة مقابل حالة المعالجة (مفتوحة ضد مغلقة)
+              <h2 className="mb-3 font-display text-sm font-extrabold text-ink-primary">
+                {isAr
+                  ? 'الخطورة مقابل حالة المعالجة (مفتوحة ضد مغلقة)'
+                  : 'Severity vs. Remediation Status (Open vs. Closed)'}
               </h2>
               <EChartBox option={sevStatusOption} height={260} />
             </div>
@@ -474,14 +521,14 @@ export function SeverityDashboard({ assessmentId }: { assessmentId: string }) {
             {/* Priority Findings */}
             <div className="rounded-2xl border border-border bg-surface p-5 shadow-card">
               <div className="mb-3 flex items-center justify-between">
-                <h2 className="font-arabic text-sm font-extrabold text-ink-primary">
-                  الثغرات الحرجة والعالية ذات الأولوية
+                <h2 className="font-display text-sm font-extrabold text-ink-primary">
+                  {isAr ? 'الثغرات الحرجة والعالية ذات الأولوية' : 'Priority Critical & High Findings'}
                 </h2>
                 <Link
                   href={`/assessments/${assessmentId}/findings`}
                   className="text-xs font-bold text-brand-accent hover:underline"
                 >
-                  عرض الكل &larr;
+                  {isAr ? 'عرض الكل ←' : 'View All →'}
                 </Link>
               </div>
               <div className="divide-y divide-border">
@@ -510,17 +557,26 @@ export function SeverityDashboard({ assessmentId }: { assessmentId: string }) {
 
             {/* Top Vulnerable Assets */}
             <div className="rounded-2xl border border-border bg-surface p-5 shadow-card">
-              <h2 className="mb-3 font-arabic text-sm font-extrabold text-ink-primary">
-                الأصول الأكثر عرضة للخطر
+              <h2 className="mb-3 font-display text-sm font-extrabold text-ink-primary">
+                {isAr ? 'الأصول الأكثر عرضة للخطر' : 'Top Vulnerable Assets'}
               </h2>
               <div className="divide-y divide-border">
                 {data.topVulnerableAssets.map((a) => {
                   const tag =
                     a.critical > 0
-                      ? { text: 'معرضة بشدة', cls: 'text-severity-criticalFg' }
+                      ? {
+                          text: isAr ? 'معرضة بشدة' : 'Critical Exposure',
+                          cls: 'text-severity-criticalFg',
+                        }
                       : a.high > 0 || a.maxCvss >= 5
-                        ? { text: 'أولوية متابعة', cls: 'text-severity-highFg' }
-                        : { text: 'مراقبة دورية', cls: 'text-ink-secondary' };
+                        ? {
+                            text: isAr ? 'أولوية متابعة' : 'High Priority',
+                            cls: 'text-severity-highFg',
+                          }
+                        : {
+                            text: isAr ? 'مراقبة دورية' : 'Routine Monitoring',
+                            cls: 'text-ink-secondary',
+                          };
                   return (
                     <div
                       key={a.assetId}

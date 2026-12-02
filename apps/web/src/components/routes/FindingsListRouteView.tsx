@@ -9,6 +9,7 @@ import { AuditShell } from '@/components/shell/AuditShell';
 import { LifecycleBadge, SeverityBadge } from '@/components/ui/Badges';
 import { apiFetch } from '@/lib/api-client';
 import { useAuth } from '@/lib/auth-context';
+import { useAppLocale } from '@/lib/intl-provider';
 
 interface FindingRow {
   id: string;
@@ -29,6 +30,9 @@ export function FindingsListRouteView() {
   const params = useParams<{ assessmentId: string }>();
   const assessmentId = params.assessmentId || 'asmt_demo_fintrust_q4';
   const { isClientViewer } = useAuth();
+  const { locale } = useAppLocale();
+  const isAr = locale === 'ar';
+
   const [findings, setFindings] = useState<FindingRow[]>([]);
   const [selectedFinding, setSelectedFinding] = useState<FindingRow | null>(null);
   const [copiedVec, setCopiedVec] = useState(false);
@@ -60,15 +64,16 @@ export function FindingsListRouteView() {
   return (
     <AuditShell activeAssessmentId={assessmentId}>
       <div className="mx-auto max-w-7xl space-y-5">
-        {/* Header (Image 4) */}
+        {/* Header */}
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <p className="font-mono-audit text-[11px] font-bold uppercase tracking-widest text-ink-secondary">
               ASSESSMENT FINDINGS REGISTER
             </p>
-            <h1 className="mt-1 font-arabic text-2xl font-extrabold text-ink-primary">
-              الثغرات الأمنية <span className="text-ink-secondary">·</span>{' '}
-              <span className="font-display">Vulnerabilities &amp; PoC Evidence</span>
+            <h1 className="mt-1 font-display text-2xl font-extrabold text-ink-primary">
+              {isAr
+                ? 'الثغرات الأمنية · Vulnerabilities & PoC Evidence'
+                : 'Vulnerabilities & PoC Evidence'}
             </h1>
           </div>
 
@@ -77,7 +82,8 @@ export function FindingsListRouteView() {
               href={`/assessments/${assessmentId}/findings/new`}
               className="inline-flex items-center gap-2 rounded-xl bg-[#0B182E] px-4 py-2.5 font-display text-xs font-bold text-white shadow-sm transition hover:bg-[#14284A] dark:bg-cyan-500 dark:text-slate-950"
             >
-              <Plus className="h-4 w-4 text-cyan-300 dark:text-slate-950" /> Add Vulnerability &amp; PoC
+              <Plus className="h-4 w-4 text-cyan-300 dark:text-slate-950" />
+              {isAr ? 'إضافة ثغرة ودليل PoC' : 'Add Vulnerability & PoC'}
             </Link>
           )}
         </div>
@@ -90,7 +96,11 @@ export function FindingsListRouteView() {
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="بحث عن العنوان، VULN-001، CWE..."
+              placeholder={
+                isAr
+                  ? 'بحث عن العنوان، VULN-001، CWE...'
+                  : 'Search title, VULN-001, CWE...'
+              }
               className="w-full rounded-xl border border-border bg-subtle/60 py-2 pe-3 ps-9 text-xs text-ink-primary focus:border-brand-accent focus:outline-none"
             />
           </div>
@@ -100,7 +110,7 @@ export function FindingsListRouteView() {
             onChange={(e) => setOwaspCategory(e.target.value)}
             className="rounded-xl border border-border bg-subtle/60 px-3 py-2 text-xs font-semibold text-ink-primary"
           >
-            <option value="">الكل OWASP Top 10</option>
+            <option value="">{isAr ? 'الكل OWASP Top 10' : 'All OWASP Top 10'}</option>
             {OWASP_TOP_10_2021.map((c) => (
               <option key={c.code} value={c.code}>
                 {c.code} — {c.nameEn}
@@ -113,7 +123,7 @@ export function FindingsListRouteView() {
             onChange={(e) => setStatus(e.target.value)}
             className="rounded-xl border border-border bg-subtle/60 px-3 py-2 text-xs font-semibold text-ink-primary"
           >
-            <option value="">جميع الحالات</option>
+            <option value="">{isAr ? 'جميع الحالات' : 'All Statuses'}</option>
             {Object.values(FindingStatus).map((st) => (
               <option key={st} value={st}>
                 {st}
@@ -126,7 +136,7 @@ export function FindingsListRouteView() {
             onChange={(e) => setSeverity(e.target.value)}
             className="rounded-xl border border-border bg-subtle/60 px-3 py-2 text-xs font-semibold text-ink-primary"
           >
-            <option value="">جميع درجات الخطورة</option>
+            <option value="">{isAr ? 'جميع درجات الخطورة' : 'All Severities'}</option>
             {Object.values(Severity).map((s) => (
               <option key={s} value={s}>
                 {s}
@@ -135,33 +145,45 @@ export function FindingsListRouteView() {
           </select>
         </div>
 
-        {/* Main Split: Findings Table + Floating Quick Preview Card (Image 4) */}
+        {/* Main Split: Findings Table + Floating Quick Preview Card */}
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
           <div className={selectedFinding ? 'lg:col-span-8' : 'lg:col-span-12'}>
             <div className="overflow-x-auto rounded-2xl border border-border bg-surface shadow-card">
               <table className="w-full border-collapse text-start text-xs">
                 <thead>
                   <tr className="border-b border-border bg-subtle/60 text-ink-secondary">
-                    <th className="px-4 py-3.5 text-start font-bold">الكود</th>
-                    <th className="px-4 py-3.5 text-start font-bold">الثغرة الأمنية</th>
+                    <th className="px-4 py-3.5 text-start font-bold">
+                      {isAr ? 'الكود' : 'Code'}
+                    </th>
+                    <th className="px-4 py-3.5 text-start font-bold">
+                      {isAr ? 'الثغرة الأمنية' : 'Vulnerability'}
+                    </th>
                     <th className="px-4 py-3.5 text-start font-bold">OWASP / CWE</th>
-                    <th className="px-4 py-3.5 text-start font-bold">CVSS والخطورة</th>
-                    <th className="px-4 py-3.5 text-start font-bold">الحالة</th>
-                    <th className="px-4 py-3.5 text-start font-bold">إثبات المفهوم</th>
+                    <th className="px-4 py-3.5 text-start font-bold">
+                      {isAr ? 'CVSS والخطورة' : 'CVSS & Severity'}
+                    </th>
+                    <th className="px-4 py-3.5 text-start font-bold">
+                      {isAr ? 'الحالة' : 'Status'}
+                    </th>
+                    <th className="px-4 py-3.5 text-start font-bold">
+                      {isAr ? 'إثبات المفهوم' : 'PoC Evidence'}
+                    </th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
                   {loading ? (
                     <tr>
                       <td colSpan={6} className="px-4 py-8 text-center text-ink-secondary">
-                        جارٍ تحميل سجل الثغرات...
+                        {isAr ? 'جارٍ تحميل سجل الثغرات...' : 'Loading findings register...'}
                       </td>
                     </tr>
                   ) : findings.length === 0 ? (
                     <tr>
                       <td colSpan={6} className="px-4 py-10 text-center text-ink-secondary">
                         <ShieldAlert className="mx-auto mb-2 h-6 w-6 text-ink-secondary" />
-                        لا توجد ثغرات مطابقة للتصفية.
+                        {isAr
+                          ? 'لا توجد ثغرات مطابقة للتصفية.'
+                          : 'No findings match your current filters.'}
                       </td>
                     </tr>
                   ) : (
@@ -198,7 +220,7 @@ export function FindingsListRouteView() {
                             <LifecycleBadge status={f.status} />
                           </td>
                           <td className="px-4 py-3.5 font-mono-audit text-ink-secondary">
-                            {f._count.evidences} إثبات
+                            {f._count.evidences} {isAr ? 'إثبات' : 'PoC'}
                           </td>
                         </tr>
                       );
@@ -209,7 +231,7 @@ export function FindingsListRouteView() {
             </div>
           </div>
 
-          {/* Quick Preview Card matching Image 4 */}
+          {/* Quick Preview Card */}
           {selectedFinding && (
             <aside className="lg:col-span-4">
               <div className="sticky top-6 space-y-4 rounded-2xl border border-border bg-surface p-5 shadow-card">
@@ -218,7 +240,7 @@ export function FindingsListRouteView() {
                     <div className="font-mono-audit text-xs font-bold text-brand-accent">
                       {selectedFinding.findingCode}
                     </div>
-                    <h3 className="mt-0.5 font-arabic text-sm font-extrabold text-ink-primary">
+                    <h3 className="mt-0.5 font-display text-sm font-extrabold text-ink-primary">
                       {selectedFinding.title}
                     </h3>
                   </div>
@@ -231,7 +253,7 @@ export function FindingsListRouteView() {
                   </button>
                 </div>
 
-                {/* Glowing LIVE CVSS Banner (Image 4) */}
+                {/* Glowing LIVE CVSS Banner */}
                 <div className="cvss-dark-card flex items-center justify-center gap-3 rounded-xl px-4 py-3.5 text-white">
                   <span className="rounded bg-teal-400/20 px-2 py-0.5 font-mono-audit text-[10px] font-bold text-teal-300 ring-1 ring-teal-400/40">
                     LIVE
@@ -256,7 +278,7 @@ export function FindingsListRouteView() {
                       className="inline-flex items-center gap-1 text-brand-accent hover:underline"
                     >
                       {copiedVec ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
-                      {copiedVec ? 'تم النسخ' : 'نسخ'}
+                      {copiedVec ? (isAr ? 'تم النسخ' : 'Copied') : isAr ? 'نسخ' : 'Copy'}
                     </button>
                   </div>
                   <div className="rounded-xl border border-border bg-subtle/60 p-2.5 font-mono-audit text-[11px] break-all text-ink-primary">
@@ -283,7 +305,8 @@ Authorization: Bearer [REDACTED]`}
                   href={`/assessments/${assessmentId}/findings/${selectedFinding.id}`}
                   className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#0B182E] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-[#14284A] dark:bg-cyan-500 dark:text-slate-950"
                 >
-                  <ExternalLink className="h-3.5 w-3.5" /> فتح صفحة الثغرة والـ PoC الكاملة
+                  <ExternalLink className="h-3.5 w-3.5" />
+                  {isAr ? 'فتح صفحة الثغرة والـ PoC الكاملة' : 'Open Full Finding & PoC'}
                 </Link>
               </div>
             </aside>

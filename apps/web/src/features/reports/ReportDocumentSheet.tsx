@@ -9,6 +9,7 @@ import {
   LifecycleBadge,
   SeverityBadge,
 } from '@/components/ui/Badges';
+import { useAppLocale } from '@/lib/intl-provider';
 
 export interface ReportPayloadData {
   assessmentTitle: string;
@@ -63,6 +64,9 @@ export function ReportDocumentSheet({
   includeInfo?: boolean;
   includeRawPoc?: boolean;
 }) {
+  const { locale } = useAppLocale();
+  const isAr = locale === 'ar';
+
   const [tableSearch, setTableSearch] = useState('');
   const [lightboxImg, setLightboxImg] = useState<{ src: string; caption: string } | null>(null);
 
@@ -164,7 +168,7 @@ export function ReportDocumentSheet({
       data-classification={payload.classification}
       className="report-sheet mx-auto max-w-[900px] overflow-hidden rounded-2xl border border-border bg-surface text-ink-primary shadow-card"
     >
-      {/* 1. DARK EXECUTIVE COVER BANNER & METADATA STRIP (Image 7) */}
+      {/* 1. DARK EXECUTIVE COVER BANNER & METADATA STRIP */}
       <section className="report-cover">
         {/* Top Glowing Cyan Accent Bar */}
         <div className="h-1.5 w-full bg-gradient-to-r from-[#0D9488] via-[#22D3EE] to-[#0284C7]" />
@@ -189,29 +193,39 @@ export function ReportDocumentSheet({
           </div>
         </div>
 
-        {/* Crisp Document Metadata Strip (Image 7) */}
+        {/* Crisp Document Metadata Strip */}
         <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-border bg-subtle/60 px-7 py-3 text-xs">
           <div>
-            <span className="font-semibold text-ink-secondary">العميل: </span>
+            <span className="font-semibold text-ink-secondary">
+              {isAr ? 'العميل: ' : 'Client: '}
+            </span>
             <span className="font-bold text-ink-primary">{payload.organizationName}</span>
           </div>
           <div>
-            <span className="font-semibold text-ink-secondary">المنهجية: </span>
+            <span className="font-semibold text-ink-secondary">
+              {isAr ? 'المنهجية: ' : 'Methodology: '}
+            </span>
             <span className="font-mono-audit font-bold text-ink-primary">{payload.methodology}</span>
           </div>
           <div>
-            <span className="font-semibold text-ink-secondary">الإصدار: </span>
+            <span className="font-semibold text-ink-secondary">
+              {isAr ? 'الإصدار: ' : 'Version: '}
+            </span>
             <span className="font-mono-audit font-bold text-ink-primary">{payload.versionLabel}</span>
           </div>
           <div>
-            <span className="font-semibold text-ink-secondary">الفترة: </span>
+            <span className="font-semibold text-ink-secondary">
+              {isAr ? 'الفترة: ' : 'Period: '}
+            </span>
             <span className="font-mono-audit text-ink-primary">
               {payload.startDate.slice(0, 10)}
               {payload.endDate ? ` → ${payload.endDate.slice(0, 10)}` : ''}
             </span>
           </div>
           <div className="w-full border-t border-border/70 pt-2 text-[11px] text-ink-secondary">
-            <strong className="text-ink-primary">فريق التقييم: </strong>
+            <strong className="text-ink-primary">
+              {isAr ? 'فريق التقييم: ' : 'Assessment Team: '}
+            </strong>
             {payload.team.map((m) => `${m.name} (${m.role})`).join(' · ') || 'AppSec Audit Team'}
             <span className="mx-2">·</span>
             <span className="font-mono-audit">Generated {payload.generatedAt.slice(0, 10)}</span>
@@ -221,19 +235,19 @@ export function ReportDocumentSheet({
 
       {/* BODY CONTENT */}
       <div className="space-y-8 p-7">
-        {/* 2. EXECUTIVE SUMMARY & 5 SOLID KPI TILES (Image 7) */}
+        {/* 2. EXECUTIVE SUMMARY & 5 SOLID KPI TILES */}
         {showExecutive && (
           <section className="space-y-6">
             <div>
               <h2 className="font-display text-lg font-extrabold text-ink-primary">
-                1. الملخص التنفيذي · Executive Summary
+                {isAr ? '1. الملخص التنفيذي · Executive Summary' : '1. Executive Summary'}
               </h2>
               <p className="mt-2.5 whitespace-pre-wrap text-sm leading-relaxed text-ink-secondary">
                 {payload.executiveSummary}
               </p>
             </div>
 
-            {/* 5 Vibrant Solid Severity KPI Tiles (Image 7) */}
+            {/* 5 Vibrant Solid Severity KPI Tiles */}
             <div className="space-y-2.5">
               <div className="kpi-grid grid grid-cols-2 gap-3 sm:grid-cols-5">
                 {kpiTiles.map((k) => (
@@ -241,18 +255,20 @@ export function ReportDocumentSheet({
                     key={k.en}
                     className={`rounded-xl px-3 py-4 text-center text-white shadow-sm ${k.bg}`}
                   >
-                    <div className="text-sm font-bold">{k.ar}</div>
+                    <div className="text-sm font-bold">{isAr ? k.ar : k.en}</div>
                     <div className="mt-1 font-mono-audit text-xs font-extrabold tracking-wide opacity-95">
-                      {k.en} {k.val}
+                      {isAr ? `${k.en} ${k.val}` : k.val}
                     </div>
                   </div>
                 ))}
               </div>
 
-              {/* 5-Segment Severity Distribution Indicator Bar (Image 7) */}
+              {/* 5-Segment Severity Distribution Indicator Bar */}
               <div className="space-y-1.5 pt-1">
                 <div className="flex items-center justify-between text-[11px] font-semibold text-ink-secondary">
-                  <span>توزيع الخطورة · Severity distribution</span>
+                  <span>
+                    {isAr ? 'توزيع الخطورة · Severity distribution' : 'Severity distribution'}
+                  </span>
                   <span className="font-mono-audit">KPI indicator ({totalCount} total)</span>
                 </div>
                 <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-subtle">
@@ -275,28 +291,32 @@ export function ReportDocumentSheet({
             {/* Print-Safe Vector Chart */}
             <div className="chart-card rounded-2xl border border-border bg-canvas/50 p-4">
               <div className="mb-1 text-xs font-bold text-ink-primary">
-                مخطط توزيع درجات الخطورة · Severity Distribution Vector Chart
+                {isAr
+                  ? 'مخطط توزيع درجات الخطورة · Severity Distribution Vector Chart'
+                  : 'Severity Distribution Overview (Print-Safe Vector Chart)'}
               </div>
               <EChartBox option={severityBarOption} height={185} printSafe />
             </div>
 
-            {/* 2. PRIORITIZED REMEDIATION ROADMAP (Image 7) */}
+            {/* 2. PRIORITIZED REMEDIATION ROADMAP */}
             <div className="space-y-3">
               <h2 className="font-display text-lg font-extrabold text-ink-primary">
-                2. خارطة طريق المعالجة · Prioritized Roadmap
+                {isAr
+                  ? '2. خارطة طريق المعالجة · Prioritized Roadmap'
+                  : '2. Prioritized Remediation Roadmap'}
               </h2>
               <div className="grid grid-cols-1 gap-3.5 md:grid-cols-3">
                 {[
                   {
                     arTitle: 'فوري (24-72 ساعة)',
-                    enTitle: 'Immediate (24-72h)',
+                    enTitle: 'Immediate (24–72h)',
                     iconBg: 'from-[#991B1B] to-[#E11D48]',
                     Icon: Clock,
                     list: immediate,
                   },
                   {
                     arTitle: 'قصير المدى (1-4 أسابيع)',
-                    enTitle: 'Short-Term (1-4 weeks)',
+                    enTitle: 'Short-Term (1–4 weeks)',
                     iconBg: 'from-[#EA580C] to-[#F59E0B]',
                     Icon: Clock,
                     list: shortTerm,
@@ -322,11 +342,13 @@ export function ReportDocumentSheet({
                         <div className="flex items-center justify-between gap-3">
                           <div>
                             <div className="text-xs font-extrabold text-ink-primary">
-                              {bucket.arTitle}
+                              {isAr ? bucket.arTitle : bucket.enTitle}
                             </div>
-                            <div className="mt-0.5 text-[11px] font-medium text-ink-secondary">
-                              {bucket.enTitle}
-                            </div>
+                            {isAr && (
+                              <div className="mt-0.5 text-[11px] font-medium text-ink-secondary">
+                                {bucket.enTitle}
+                              </div>
+                            )}
                           </div>
                           <div
                             className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br ${bucket.iconBg} text-white shadow-sm`}
@@ -337,7 +359,7 @@ export function ReportDocumentSheet({
 
                         {bucket.list.length === 0 ? (
                           <p className="mt-3 border-t border-border/70 pt-2.5 text-[11px] text-ink-secondary">
-                            لا توجد ثغرات في هذه المرحلة.
+                            {isAr ? 'لا توجد ثغرات في هذه المرحلة.' : 'No items in this horizon.'}
                           </p>
                         ) : (
                           <ul className="mt-3 space-y-1.5 border-t border-border/70 pt-2.5 text-xs">
@@ -365,7 +387,9 @@ export function ReportDocumentSheet({
             <div className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2">
                 <h2 className="font-display text-lg font-extrabold text-ink-primary">
-                  3. جدول ملخص الثغرات · Findings Summary ({visibleFindings.length})
+                  {isAr
+                    ? `3. جدول ملخص الثغرات · Findings Summary (${visibleFindings.length})`
+                    : `3. Findings Summary Table (${visibleFindings.length})`}
                 </h2>
                 <div className="no-print relative w-64">
                   <Search className="pointer-events-none absolute start-2.5 top-2 h-3.5 w-3.5 text-ink-secondary" />
@@ -373,7 +397,7 @@ export function ReportDocumentSheet({
                     type="text"
                     value={tableSearch}
                     onChange={(e) => setTableSearch(e.target.value)}
-                    placeholder="تصفية سريعة للجدول..."
+                    placeholder={isAr ? 'تصفية سريعة للجدول...' : 'Quick filter table...'}
                     className="w-full rounded-xl border border-border bg-canvas py-1.5 pe-2.5 ps-8 text-xs text-ink-primary focus:border-brand focus:outline-none"
                   />
                 </div>
@@ -383,11 +407,17 @@ export function ReportDocumentSheet({
                 <table className="w-full border-collapse text-start text-xs">
                   <thead>
                     <tr className="bg-[#0B1528] text-white">
-                      <th className="px-3.5 py-2.5 text-start font-bold">الكود</th>
-                      <th className="px-3.5 py-2.5 text-start font-bold">عنوان الثغرة</th>
+                      <th className="px-3.5 py-2.5 text-start font-bold">
+                        {isAr ? 'الكود' : 'Code'}
+                      </th>
+                      <th className="px-3.5 py-2.5 text-start font-bold">
+                        {isAr ? 'عنوان الثغرة' : 'Finding Title'}
+                      </th>
                       <th className="px-3.5 py-2.5 text-start font-bold">OWASP</th>
                       <th className="px-3.5 py-2.5 text-start font-bold">CVSS</th>
-                      <th className="px-3.5 py-2.5 text-start font-bold">الحالة</th>
+                      <th className="px-3.5 py-2.5 text-start font-bold">
+                        {isAr ? 'الحالة' : 'Status'}
+                      </th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border">
@@ -421,7 +451,9 @@ export function ReportDocumentSheet({
         {showTechnical && (
           <section className="space-y-5">
             <h2 className="border-b border-border pb-2 font-display text-lg font-extrabold text-ink-primary">
-              4. التحليل الفني التفصيلي للثغرات · Technical Findings Breakdown
+              {isAr
+                ? '4. التحليل الفني التفصيلي للثغرات · Technical Findings Breakdown'
+                : '4. Technical Findings Breakdown'}
             </h2>
 
             {visibleFindings.map((f) => (
@@ -453,7 +485,9 @@ export function ReportDocumentSheet({
 
                 {f.affectedAssets.length > 0 && (
                   <div className="text-xs">
-                    <strong className="text-brand">الأصول المتأثرة · Affected Assets:</strong>
+                    <strong className="text-brand">
+                      {isAr ? 'الأصول المتأثرة · Affected Assets:' : 'Affected Assets:'}
+                    </strong>
                     <ul className="mt-1 list-disc ps-5 font-mono-audit text-[11px] text-ink-secondary">
                       {f.affectedAssets.map((a, idx) => (
                         <li key={idx}>
@@ -466,19 +500,25 @@ export function ReportDocumentSheet({
                 )}
 
                 <div className="space-y-1 text-xs leading-relaxed">
-                  <div className="font-bold text-brand">الوصف الفني · Technical Description</div>
+                  <div className="font-bold text-brand">
+                    {isAr ? 'الوصف الفني · Technical Description' : 'Technical Description'}
+                  </div>
                   <p className="whitespace-pre-wrap text-ink-primary">{f.description}</p>
                 </div>
 
                 <div className="space-y-1 text-xs leading-relaxed">
-                  <div className="font-bold text-brand">أثر الأعمال · Business Impact</div>
+                  <div className="font-bold text-brand">
+                    {isAr ? 'أثر الأعمال · Business Impact' : 'Business Impact'}
+                  </div>
                   <p className="whitespace-pre-wrap text-ink-primary">{f.businessImpact}</p>
                 </div>
 
                 {includeRawPoc && f.evidences.length > 0 && (
                   <div className="space-y-2.5 pt-1">
                     <div className="text-xs font-bold text-brand">
-                      إثبات المفهوم والأدلة · Proof of Concept &amp; Evidence
+                      {isAr
+                        ? 'إثبات المفهوم والأدلة · Proof of Concept & Evidence'
+                        : 'Proof of Concept & Evidence'}
                     </div>
                     {f.evidences.map((ev, idx) => (
                       <div
@@ -521,7 +561,7 @@ export function ReportDocumentSheet({
                                 }
                                 className="no-print absolute bottom-2 end-2 inline-flex items-center gap-1 rounded-lg bg-black/75 px-2.5 py-1 text-[10px] font-semibold text-white hover:bg-black"
                               >
-                                <Maximize2 className="h-3 w-3" /> تكبير
+                                <Maximize2 className="h-3 w-3" /> {isAr ? 'تكبير' : 'Zoom'}
                               </button>
                             </div>
                           ) : (
@@ -537,7 +577,7 @@ export function ReportDocumentSheet({
 
                 <div className="border-t border-dashed border-border pt-3 text-xs leading-relaxed">
                   <div className="font-bold text-lifecycle-resolvedFg">
-                    التوصية والمعالجة · Recommended Remediation
+                    {isAr ? 'التوصية والمعالجة · Recommended Remediation' : 'Recommended Remediation'}
                   </div>
                   <p className="mt-1 whitespace-pre-wrap text-ink-primary">{f.remediation}</p>
                 </div>
@@ -549,10 +589,13 @@ export function ReportDocumentSheet({
         {/* 5. TECHNICAL APPENDIX */}
         <section className="space-y-3 border-t border-border pt-6 text-xs">
           <h2 className="font-display text-base font-extrabold text-ink-primary">
-            5. الملحق الفني — النطاق ومرجع تصنيف CVSS v3.1
+            {isAr
+              ? '5. الملحق الفني — النطاق ومرجع تصنيف CVSS v3.1'
+              : '5. Technical Appendix — Scope & CVSS v3.1 Rating Reference'}
           </h2>
           <p className="text-ink-primary">
-            <strong>نطاق التقييم · Scope:</strong> {payload.scopeSummary}
+            <strong>{isAr ? 'نطاق التقييم · Scope:' : 'Assessment Scope:'}</strong>{' '}
+            {payload.scopeSummary}
           </p>
           <div className="flex flex-wrap gap-2 pt-1 font-mono-audit text-[11px]">
             <span className="rounded-full bg-[#991B1B] px-2.5 py-0.5 font-bold text-white">

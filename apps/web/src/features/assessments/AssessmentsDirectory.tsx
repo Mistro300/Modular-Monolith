@@ -14,6 +14,7 @@ import { GlobalRole, Severity } from '@vulnops/shared-types';
 import { ClassificationBadge } from '@/components/ui/Badges';
 import { apiFetch } from '@/lib/api-client';
 import { useAuth } from '@/lib/auth-context';
+import { useAppLocale } from '@/lib/intl-provider';
 
 interface AssessmentCardData {
   id: string;
@@ -31,7 +32,13 @@ interface AssessmentCardData {
   _count: { assets: number; findings: number; reportSnapshots: number };
 }
 
-function MiniStackedSeverityBar({ counts }: { counts: Record<Severity, number> }) {
+function MiniStackedSeverityBar({
+  counts,
+  isAr,
+}: {
+  counts: Record<Severity, number>;
+  isAr: boolean;
+}) {
   const total =
     counts.CRITICAL + counts.HIGH + counts.MEDIUM + counts.LOW + counts.INFO;
   if (total === 0) {
@@ -61,9 +68,19 @@ function MiniStackedSeverityBar({ counts }: { counts: Record<Severity, number> }
         )}
       </div>
       <div className="text-xs font-medium text-ink-secondary">
-        {total} ثغرات: حرج: <strong>{counts.CRITICAL}</strong>، عالٍ:{' '}
-        <strong>{counts.HIGH}</strong>، متوسط: <strong>{counts.MEDIUM}</strong>، منخفض:{' '}
-        <strong>{counts.LOW}</strong>، معلوماتي: <strong>{counts.INFO}</strong>
+        {isAr ? (
+          <>
+            {total} ثغرات: حرج: <strong>{counts.CRITICAL}</strong>، عالٍ:{' '}
+            <strong>{counts.HIGH}</strong>، متوسط: <strong>{counts.MEDIUM}</strong>، منخفض:{' '}
+            <strong>{counts.LOW}</strong>، معلوماتي: <strong>{counts.INFO}</strong>
+          </>
+        ) : (
+          <>
+            {total} Findings: Critical: <strong>{counts.CRITICAL}</strong>, High:{' '}
+            <strong>{counts.HIGH}</strong>, Medium: <strong>{counts.MEDIUM}</strong>, Low:{' '}
+            <strong>{counts.LOW}</strong>, Info: <strong>{counts.INFO}</strong>
+          </>
+        )}
       </div>
     </div>
   );
@@ -71,6 +88,9 @@ function MiniStackedSeverityBar({ counts }: { counts: Record<Severity, number> }
 
 export function AssessmentsDirectory() {
   const { user } = useAuth();
+  const { locale } = useAppLocale();
+  const isAr = locale === 'ar';
+
   const [assessments, setAssessments] = useState<AssessmentCardData[]>([]);
   const [scopedAssets, setScopedAssets] = useState<string[]>([
     'portal.fintrust.example',
@@ -143,9 +163,8 @@ export function AssessmentsDirectory() {
           <p className="font-mono-audit text-[11px] font-bold uppercase tracking-widest text-ink-secondary">
             OWASP TOP 10 &amp; CVSS V3.1 PORTFOLIO
           </p>
-          <h1 className="mt-1 font-arabic text-2xl font-extrabold text-ink-primary sm:text-3xl">
-            دليل المشاريع <span className="text-ink-secondary">·</span>{' '}
-            <span className="font-display">Assessments Directory</span>
+          <h1 className="mt-1 font-display text-2xl font-extrabold text-ink-primary sm:text-3xl">
+            {isAr ? 'دليل المشاريع · Assessments Directory' : 'Assessments Directory'}
           </h1>
         </div>
         {canCreate && (
@@ -154,7 +173,8 @@ export function AssessmentsDirectory() {
             onClick={() => setShowCreate(true)}
             className="inline-flex items-center gap-2 rounded-xl bg-[#0B182E] px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#14284A] dark:bg-cyan-500 dark:text-slate-950"
           >
-            <Plus className="h-4 w-4 text-cyan-300 dark:text-slate-950" /> تقييم جديد
+            <Plus className="h-4 w-4 text-cyan-300 dark:text-slate-950" />
+            {isAr ? 'تقييم جديد' : 'New Assessment'}
           </button>
         )}
       </div>
@@ -174,7 +194,7 @@ export function AssessmentsDirectory() {
               <div>
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div className="flex-1 space-y-2.5">
-                    <h2 className="font-arabic text-lg font-extrabold leading-snug text-ink-primary">
+                    <h2 className="font-display text-lg font-extrabold leading-snug text-ink-primary">
                       {a.title}
                     </h2>
                     <div className="flex flex-wrap items-center gap-2">
@@ -183,12 +203,12 @@ export function AssessmentsDirectory() {
                       </span>
                       <ClassificationBadge level={a.classification} />
                       <span className="rounded-full bg-amber-100 px-3 py-0.5 text-[11px] font-semibold text-amber-900 dark:bg-amber-900/30 dark:text-amber-200">
-                        قيد المراجعة \ {a.status}
+                        {isAr ? `قيد المراجعة \\ ${a.status}` : a.status.replace(/_/g, ' ')}
                       </span>
                     </div>
                   </div>
 
-                  {/* 3D-style Locked Folder Icon Tile (Image 3) */}
+                  {/* 3D-style Locked Folder Icon Tile */}
                   <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#1B3A5C] via-[#13536B] to-[#0D9488] text-cyan-200 shadow-lg">
                     <FolderLock className="h-8 w-8" />
                   </div>
@@ -197,7 +217,7 @@ export function AssessmentsDirectory() {
                 {/* Scoped Assets Chips */}
                 <div className="mt-5 space-y-2">
                   <div className="font-display text-xs font-bold text-ink-secondary">
-                    Scoped Assets
+                    {isAr ? 'الأصول ضمن النطاق · Scoped Assets' : 'Scoped Assets'}
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {scopedAssets.slice(0, 4).map((asset) => (
@@ -215,14 +235,24 @@ export function AssessmentsDirectory() {
                 <div className="mt-4 flex items-center gap-2 rounded-xl border border-border bg-subtle/60 px-3.5 py-2 text-xs font-semibold text-ink-primary">
                   <SlidersHorizontal className="h-3.5 w-3.5 text-brand-accent" />
                   <span>
-                    الحد الأقصى لـ <span className="font-mono-audit">CVSS: {a.maxCvssScore.toFixed(1)}</span>{' '}
-                    · المعالجة: <span className="font-mono-audit">{a.remediationRate}%</span>
+                    {isAr ? (
+                      <>
+                        الحد الأقصى لـ{' '}
+                        <span className="font-mono-audit">CVSS: {a.maxCvssScore.toFixed(1)}</span> ·
+                        المعالجة: <span className="font-mono-audit">{a.remediationRate}%</span>
+                      </>
+                    ) : (
+                      <>
+                        Max <span className="font-mono-audit">CVSS: {a.maxCvssScore.toFixed(1)}</span>{' '}
+                        · Remediation: <span className="font-mono-audit">{a.remediationRate}%</span>
+                      </>
+                    )}
                   </span>
                 </div>
 
                 {/* 5-Segment Mini Stacked Severity Bar */}
                 <div className="mt-4">
-                  <MiniStackedSeverityBar counts={a.severityCounts} />
+                  <MiniStackedSeverityBar counts={a.severityCounts} isAr={isAr} />
                 </div>
               </div>
 
@@ -230,7 +260,7 @@ export function AssessmentsDirectory() {
               <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
                 <div className="text-xs text-ink-secondary">
                   <div className="font-bold text-ink-primary">
-                    {new Date(a.startDate).toLocaleDateString('ar-EG', {
+                    {new Date(a.startDate).toLocaleDateString(isAr ? 'ar-EG' : 'en-US', {
                       day: 'numeric',
                       month: 'long',
                       year: 'numeric',
@@ -247,28 +277,28 @@ export function AssessmentsDirectory() {
                     className="flex flex-col items-center gap-1 rounded-xl border border-border bg-subtle/60 px-3.5 py-2 text-[11px] font-bold text-ink-primary transition hover:border-brand-accent hover:bg-brand-soft"
                   >
                     <LayoutDashboard className="h-4 w-4 text-brand dark:text-cyan-300" />
-                    <span>لوحة التحكم</span>
+                    <span>{isAr ? 'لوحة التحكم' : 'Dashboard'}</span>
                   </Link>
                   <Link
                     href={`/assessments/${a.id}/findings`}
                     className="flex flex-col items-center gap-1 rounded-xl border border-border bg-subtle/60 px-3.5 py-2 text-[11px] font-bold text-ink-primary transition hover:border-brand-accent hover:bg-brand-soft"
                   >
                     <Search className="h-4 w-4 text-brand dark:text-cyan-300" />
-                    <span>الثغرات</span>
+                    <span>{isAr ? 'الثغرات' : 'Findings'}</span>
                   </Link>
                   <Link
                     href={`/assessments/${a.id}/report`}
                     className="flex flex-col items-center gap-1 rounded-xl border border-border bg-subtle/60 px-3.5 py-2 text-[11px] font-bold text-ink-primary transition hover:border-brand-accent hover:bg-brand-soft"
                   >
                     <FileBarChart2 className="h-4 w-4 text-brand dark:text-cyan-300" />
-                    <span>التقرير</span>
+                    <span>{isAr ? 'التقرير' : 'Report'}</span>
                   </Link>
                 </div>
               </div>
             </div>
           ))}
 
-          {/* Dashed Quick-Create Card (Image 3 Right/End) */}
+          {/* Dashed Quick-Create Card */}
           {canCreate && (
             <button
               type="button"
@@ -278,8 +308,8 @@ export function AssessmentsDirectory() {
               <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-subtle text-ink-secondary">
                 <Plus className="h-6 w-6" />
               </span>
-              <span className="font-arabic text-sm font-bold text-ink-primary">
-                إضافة تقييم أمني جديد
+              <span className="font-display text-sm font-bold text-ink-primary">
+                {isAr ? 'إضافة تقييم أمني جديد' : 'Add New Security Assessment'}
               </span>
             </button>
           )}
@@ -292,12 +322,12 @@ export function AssessmentsDirectory() {
             onSubmit={handleCreateAssessment}
             className="w-full max-w-lg space-y-4 rounded-2xl border border-border bg-surface p-6 shadow-2xl"
           >
-            <h2 className="font-arabic text-base font-extrabold text-ink-primary">
-              إنشاء تقييم أمني جديد
+            <h2 className="font-display text-base font-extrabold text-ink-primary">
+              {isAr ? 'إنشاء تقييم أمني جديد' : 'Create New Security Assessment'}
             </h2>
             <div>
               <label className="mb-1 block text-xs font-bold text-ink-secondary">
-                الجهة / العميل
+                {isAr ? 'الجهة / العميل' : 'Organization / Client'}
               </label>
               <select
                 required
@@ -314,27 +344,35 @@ export function AssessmentsDirectory() {
             </div>
             <div>
               <label className="mb-1 block text-xs font-bold text-ink-secondary">
-                عنوان المشروع
+                {isAr ? 'عنوان المشروع' : 'Assessment Title'}
               </label>
               <input
                 type="text"
                 required
                 value={newTitle}
                 onChange={(e) => setNewTitle(e.target.value)}
-                placeholder="تقييم أمن تطبيق الويب والـ API — Q1 2027"
+                placeholder={
+                  isAr
+                    ? 'تقييم أمن تطبيق الويب والـ API — Q1 2027'
+                    : 'Web Application & Open Banking API Assessment — Q1 2027'
+                }
                 className="w-full rounded-xl border border-border bg-canvas px-3 py-2 text-sm text-ink-primary"
               />
             </div>
             <div>
               <label className="mb-1 block text-xs font-bold text-ink-secondary">
-                نطاق الفحص (Scope Summary)
+                {isAr ? 'نطاق الفحص (Scope Summary)' : 'Scope Summary'}
               </label>
               <textarea
                 rows={3}
                 required
                 value={newScope}
                 onChange={(e) => setNewScope(e.target.value)}
-                placeholder="النطاقات، الـ APIs، عناوين IP المستهدفة..."
+                placeholder={
+                  isAr
+                    ? 'النطاقات، الـ APIs، عناوين IP المستهدفة...'
+                    : 'Target domains, API endpoints, and IP ranges...'
+                }
                 className="w-full rounded-xl border border-border bg-canvas p-2.5 text-sm text-ink-primary"
               />
             </div>
@@ -344,13 +382,13 @@ export function AssessmentsDirectory() {
                 onClick={() => setShowCreate(false)}
                 className="rounded-xl border border-border px-4 py-2 text-xs font-bold text-ink-secondary"
               >
-                إلغاء
+                {isAr ? 'إلغاء' : 'Cancel'}
               </button>
               <button
                 type="submit"
                 className="rounded-xl bg-[#0B182E] px-4 py-2 text-xs font-bold text-white hover:bg-[#14284A]"
               >
-                حفظ وإنشاء
+                {isAr ? 'حفظ وإنشاء' : 'Save & Create'}
               </button>
             </div>
           </form>

@@ -16,6 +16,7 @@ import {
 import { ScanSourceTool, Severity, StagingTriageStatus } from '@vulnops/shared-types';
 import { SeverityBadge } from '@/components/ui/Badges';
 import { apiFetch } from '@/lib/api-client';
+import { useAppLocale } from '@/lib/intl-provider';
 
 interface StagingItem {
   id: string;
@@ -52,7 +53,8 @@ const TOOL_CARDS: Array<{
   name: string;
   accept: string;
   formats: string;
-  desc: string;
+  descAr: string;
+  descEn: string;
   badgeGradient: string;
   iconColor: string;
   icon: React.ComponentType<{ className?: string }>;
@@ -62,7 +64,8 @@ const TOOL_CARDS: Array<{
     name: 'OWASP ZAP',
     accept: '.json,.xml',
     formats: 'JSON / XML',
-    desc: 'توحيد تنبيهات ZAP ودرجات الخطورة ومعرفات CWE وتصنيف OWASP Top 10:2021',
+    descAr: 'توحيد تنبيهات ZAP ودرجات الخطورة ومعرفات CWE وتصنيف OWASP Top 10:2021',
+    descEn: 'Normalizes ZAP alerts, risk ratings, CWE IDs, and affected URLs into OWASP Top 10:2021.',
     badgeGradient: 'from-[#1E3A8A] via-[#2563EB] to-[#38BDF8]',
     iconColor: 'text-white',
     icon: Zap,
@@ -72,7 +75,8 @@ const TOOL_CARDS: Array<{
     name: 'Burp Suite XML',
     accept: '.xml',
     formats: 'XML Export',
-    desc: 'استيراد ثغرات الويب ومعرفات CWE وطلبات HTTP مع إخفاء الأسرار تلقائياً',
+    descAr: 'استيراد ثغرات الويب ومعرفات CWE وطلبات HTTP مع إخفاء الأسرار تلقائياً',
+    descEn: 'Imports web issues, CWE mappings, and HTTP Request/Response PoCs with auto-redaction.',
     badgeGradient: 'from-[#312E81] via-[#6D28D9] to-[#EA580C]',
     iconColor: 'text-amber-200',
     icon: Flame,
@@ -82,7 +86,8 @@ const TOOL_CARDS: Array<{
     name: 'Nmap XML',
     accept: '.xml',
     formats: 'XML (-oX)',
-    desc: 'اكتشاف الخوادم والمنافذ المفتوحة والخدمات ومخرجات سكريبتات NSE الأمنية',
+    descAr: 'اكتشاف الخوادم والمنافذ المفتوحة والخدمات ومخرجات سكريبتات NSE الأمنية',
+    descEn: 'Discovers hosts, open ports, services, and NSE script observations (e.g., ssl-enum-ciphers).',
     badgeGradient: 'from-[#083344] via-[#0E7490] to-[#22D3EE]',
     iconColor: 'text-cyan-100',
     icon: Eye,
@@ -92,14 +97,16 @@ const TOOL_CARDS: Array<{
 function TriageBadge({
   status,
   matchedCode,
+  isAr,
 }: {
   status: StagingTriageStatus;
   matchedCode?: string;
+  isAr: boolean;
 }) {
   if (status === StagingTriageStatus.NEW) {
     return (
       <span className="inline-flex items-center gap-1 rounded-full bg-lifecycle-remediationBg px-2.5 py-0.5 text-[11px] font-bold text-lifecycle-remediationFg">
-        NEW · جديد
+        {isAr ? 'NEW · جديد' : 'NEW'}
       </span>
     );
   }
@@ -122,12 +129,15 @@ function TriageBadge({
   return (
     <span className="inline-flex items-center gap-1 rounded-full bg-lifecycle-resolvedBg px-2.5 py-0.5 text-[11px] font-bold text-lifecycle-resolvedFg">
       <CheckCircle2 className="h-3 w-3" />
-      IMPORTED · مستورد
+      {isAr ? 'IMPORTED · مستورد' : 'IMPORTED'}
     </span>
   );
 }
 
 export function ScanImportWizard({ assessmentId }: { assessmentId: string }) {
+  const { locale } = useAppLocale();
+  const isAr = locale === 'ar';
+
   const [step, setStep] = useState<1 | 2>(1);
   const [selectedTool, setSelectedTool] = useState<ScanSourceTool>(ScanSourceTool.BURP);
   const [uploading, setUploading] = useState(false);
@@ -252,10 +262,11 @@ export function ScanImportWizard({ assessmentId }: { assessmentId: string }) {
         method: 'POST',
         body: JSON.stringify({ selectedItemIds: [...selectedIds] }),
       });
+      const codes = res.findings.map((f) => f.findingCode).join(', ');
       setSuccessMsg(
-        `تم استيراد ${res.committedCount} ثغرة بنجاح: ${res.findings
-          .map((f) => f.findingCode)
-          .join(', ')}`,
+        isAr
+          ? `تم استيراد ${res.committedCount} ثغرة بنجاح: ${codes}`
+          : `Successfully imported ${res.committedCount} finding(s): ${codes}`,
       );
       await handleInspectHistory(activeImport.id);
       loadHistory();
@@ -277,11 +288,13 @@ export function ScanImportWizard({ assessmentId }: { assessmentId: string }) {
           MULTI-TOOL NORMALIZATION &amp; DEDUPLICATION
         </span>
         <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink-primary sm:text-3xl">
-          استيراد الفحوصات · 2-Step Scan Import Wizard
+          {isAr
+            ? 'استيراد الفحوصات · 2-Step Scan Import Wizard'
+            : '2-Step Scan Import Wizard'}
         </h1>
       </div>
 
-      {/* Glowing 2-Step Pill Stepper (Image 5) */}
+      {/* Glowing 2-Step Pill Stepper */}
       <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-5">
         <button
           type="button"
@@ -300,13 +313,15 @@ export function ScanImportWizard({ assessmentId }: { assessmentId: string }) {
             1.
           </span>
           <div className="leading-tight">
-            <div className="text-xs font-bold">اختيار الأداة والرفع</div>
+            <div className="text-xs font-bold">
+              {isAr ? 'اختيار الأداة والرفع' : 'Select Tool & Upload'}
+            </div>
             <div
               className={`text-[10px] ${
                 step === 1 ? 'text-cyan-100/80' : 'text-ink-secondary'
               }`}
             >
-              (Select Tool &amp; Upload)
+              {isAr ? '(Select Tool & Upload)' : 'Nmap · Burp · OWASP ZAP'}
             </div>
           </div>
         </button>
@@ -331,13 +346,17 @@ export function ScanImportWizard({ assessmentId }: { assessmentId: string }) {
             2.
           </span>
           <div className="leading-tight">
-            <div className="text-xs font-bold">فرز وتأكيد النتائج</div>
+            <div className="text-xs font-bold">
+              {isAr ? 'فرز وتأكيد النتائج' : 'Staging Triage'}
+            </div>
             <div
               className={`font-mono-audit text-[10px] ${
                 step === 2 ? 'text-cyan-100/80' : 'text-ink-secondary'
               }`}
             >
-              (Staging Triage · {stagingItems.length})
+              {isAr
+                ? `(Staging Triage · ${stagingItems.length})`
+                : `${stagingItems.length} Staged Item(s)`}
             </div>
           </div>
         </button>
@@ -356,14 +375,14 @@ export function ScanImportWizard({ assessmentId }: { assessmentId: string }) {
             href={`/assessments/${assessmentId}/findings`}
             className="font-bold underline hover:opacity-80"
           >
-            فتح سجل الثغرات &rarr;
+            {isAr ? 'فتح سجل الثغرات ←' : 'Open Findings Register →'}
           </Link>
         </div>
       )}
 
       {step === 1 ? (
         <div className="space-y-6">
-          {/* 3 Large Scanner Selector Cards (Image 5) */}
+          {/* 3 Large Scanner Selector Cards */}
           <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
             {TOOL_CARDS.map((card) => {
               const Icon = card.icon;
@@ -397,13 +416,15 @@ export function ScanImportWizard({ assessmentId }: { assessmentId: string }) {
                   <span className="mt-1.5 inline-flex rounded-md bg-subtle px-2.5 py-0.5 font-mono-audit text-[11px] font-bold text-ink-secondary">
                     {card.formats}
                   </span>
-                  <p className="mt-2.5 text-xs leading-relaxed text-ink-secondary">{card.desc}</p>
+                  <p className="mt-2.5 text-xs leading-relaxed text-ink-secondary">
+                    {isAr ? card.descAr : card.descEn}
+                  </p>
                 </button>
               );
             })}
           </div>
 
-          {/* Hardened Dropzone Card (Image 5) */}
+          {/* Hardened Dropzone Card */}
           <div
             onDragOver={(e) => {
               e.preventDefault();
@@ -429,8 +450,12 @@ export function ScanImportWizard({ assessmentId }: { assessmentId: string }) {
 
               <label className="cursor-pointer rounded-xl bg-[#0B182E] px-6 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-[#14284B] dark:bg-gradient-to-r dark:from-cyan-500 dark:to-indigo-500 dark:hover:opacity-90">
                 {uploading
-                  ? 'جاري التحليل وكشف التكرار...'
-                  : `اختيار ملف ${activeToolMeta.accept}`}
+                  ? isAr
+                    ? 'جاري التحليل وكشف التكرار...'
+                    : 'Parsing & Deduplicating...'
+                  : isAr
+                    ? `اختيار ملف ${activeToolMeta.accept}`
+                    : `Select ${activeToolMeta.accept} File`}
                 <input
                   type="file"
                   accept={activeToolMeta.accept}
@@ -445,11 +470,14 @@ export function ScanImportWizard({ assessmentId }: { assessmentId: string }) {
               </label>
 
               <p className="mt-3 text-sm font-bold text-ink-primary">
-                اسحب وأفلت الملف هنا أو تصفح · Upload {activeToolMeta.name} Report
+                {isAr
+                  ? `اسحب وأفلت الملف هنا أو تصفح · Upload ${activeToolMeta.name} Report`
+                  : `Drag & drop file here or browse · Upload ${activeToolMeta.name} Report`}
               </p>
               <p className="mt-1 max-w-lg text-xs text-ink-secondary">
-                تنتقل النتائج أولاً إلى جدول الفرز المرحلي (Staging Triage) لاستبعاد التكرار والنتائج
-                الخاطئة قبل اعتمادها في التقرير الرسمي.
+                {isAr
+                  ? 'تنتقل النتائج أولاً إلى جدول الفرز المرحلي (Staging Triage) لاستبعاد التكرار والنتائج الخاطئة قبل اعتمادها في التقرير الرسمي.'
+                  : 'Parsed items land in a Staging Review table first so you can filter duplicates and false positives before promoting findings to your official report.'}
               </p>
             </div>
 
@@ -469,7 +497,7 @@ export function ScanImportWizard({ assessmentId }: { assessmentId: string }) {
           {history.length > 0 && (
             <div className="overflow-hidden rounded-2xl border border-border bg-surface shadow-card">
               <div className="border-b border-border px-5 py-3.5 text-xs font-bold text-ink-primary">
-                عمليات الاستيراد السابقة · Recent Scan Imports
+                {isAr ? 'عمليات الاستيراد السابقة · Recent Scan Imports' : 'Recent Scan Imports'}
               </div>
               <div className="divide-y divide-border">
                 {history.map((h) => (
@@ -493,7 +521,7 @@ export function ScanImportWizard({ assessmentId }: { assessmentId: string }) {
                       onClick={() => handleInspectHistory(h.id)}
                       className="rounded-xl border border-border bg-canvas px-3.5 py-1.5 font-semibold text-ink-primary transition hover:border-brand hover:text-brand"
                     >
-                      مراجعة الفرز &rarr;
+                      {isAr ? 'مراجعة الفرز ←' : 'Review Staging →'}
                     </button>
                   </div>
                 ))}
@@ -513,10 +541,17 @@ export function ScanImportWizard({ assessmentId }: { assessmentId: string }) {
                 {activeImport?.originalFilename}
               </strong>
               <span className="ms-2 text-ink-secondary">
-                · {stagingItems.length} نتيجة محللة
-                {activeImport?.discoveredAssetsCount
-                  ? ` · +${activeImport.discoveredAssetsCount} أصل جديد مكتشف`
-                  : ''}
+                {isAr
+                  ? `· ${stagingItems.length} نتيجة محللة${
+                      activeImport?.discoveredAssetsCount
+                        ? ` · +${activeImport.discoveredAssetsCount} أصل جديد مكتشف`
+                        : ''
+                    }`
+                  : `· ${stagingItems.length} parsed findings${
+                      activeImport?.discoveredAssetsCount
+                        ? ` · +${activeImport.discoveredAssetsCount} new asset(s) discovered`
+                        : ''
+                    }`}
               </span>
             </div>
 
@@ -534,7 +569,7 @@ export function ScanImportWizard({ assessmentId }: { assessmentId: string }) {
                 }
                 className="rounded-xl border border-border bg-canvas px-3.5 py-2 text-xs font-semibold text-ink-primary transition hover:border-brand"
               >
-                تحديد كل الجديد
+                {isAr ? 'تحديد كل الجديد' : 'Select All New'}
               </button>
               <button
                 type="button"
@@ -543,8 +578,12 @@ export function ScanImportWizard({ assessmentId }: { assessmentId: string }) {
                 className="rounded-xl bg-[#0B182E] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#14284B] disabled:opacity-50 dark:bg-gradient-to-r dark:from-cyan-500 dark:to-indigo-500"
               >
                 {committing
-                  ? 'جاري الاعتماد...'
-                  : `اعتماد الثغرات المحددة (${selectedIds.size})`}
+                  ? isAr
+                    ? 'جاري الاعتماد...'
+                    : 'Committing...'
+                  : isAr
+                    ? `اعتماد الثغرات المحددة (${selectedIds.size})`
+                    : `Commit Selected Findings (${selectedIds.size})`}
               </button>
             </div>
           </div>
@@ -553,12 +592,20 @@ export function ScanImportWizard({ assessmentId }: { assessmentId: string }) {
             <table className="w-full border-collapse text-start text-xs">
               <thead>
                 <tr className="border-b border-border bg-subtle/70 text-ink-secondary">
-                  <th className="w-10 px-4 py-3 text-center">تحديد</th>
-                  <th className="px-4 py-3 text-start font-bold">حالة الفرز</th>
-                  <th className="px-4 py-3 text-start font-bold">الثغرة ونقطة النهاية</th>
+                  <th className="w-10 px-4 py-3 text-center">{isAr ? 'تحديد' : 'Pick'}</th>
+                  <th className="px-4 py-3 text-start font-bold">
+                    {isAr ? 'حالة الفرز' : 'Triage Status'}
+                  </th>
+                  <th className="px-4 py-3 text-start font-bold">
+                    {isAr ? 'الثغرة ونقطة النهاية' : 'Finding & Endpoint'}
+                  </th>
                   <th className="px-4 py-3 text-start font-bold">OWASP / CWE</th>
-                  <th className="px-4 py-3 text-start font-bold">الخطورة المقدرة</th>
-                  <th className="px-4 py-3 text-start font-bold">إجراء</th>
+                  <th className="px-4 py-3 text-start font-bold">
+                    {isAr ? 'الخطورة المقدرة' : 'Est. Severity'}
+                  </th>
+                  <th className="px-4 py-3 text-start font-bold">
+                    {isAr ? 'إجراء' : 'Action'}
+                  </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
@@ -590,6 +637,7 @@ export function ScanImportWizard({ assessmentId }: { assessmentId: string }) {
                         <TriageBadge
                           status={item.triageStatus}
                           matchedCode={item.matchedFinding?.findingCode}
+                          isAr={isAr}
                         />
                       </td>
                       <td className="px-4 py-3">
@@ -618,7 +666,13 @@ export function ScanImportWizard({ assessmentId }: { assessmentId: string }) {
                             onClick={() => handleToggleFalsePositive(item)}
                             className="rounded-lg border border-border bg-canvas px-2.5 py-1 text-[11px] font-semibold text-ink-secondary transition hover:border-brand hover:text-ink-primary"
                           >
-                            {isFP ? 'استعادة كجديد' : 'تصنيف كـ False Positive'}
+                            {isFP
+                              ? isAr
+                                ? 'استعادة كجديد'
+                                : 'Restore as New'
+                              : isAr
+                                ? 'تصنيف كـ False Positive'
+                                : 'Mark False Positive'}
                           </button>
                         )}
                       </td>

@@ -14,6 +14,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { apiFetch } from '@/lib/api-client';
+import { useAppLocale } from '@/lib/intl-provider';
 
 export type EvidenceBlockType =
   | 'STEPS'
@@ -52,18 +53,28 @@ export function PocEvidenceBuilder({
   disabled?: boolean;
   onChange: (next: EvidenceDraftItem[]) => void;
 }) {
+  const { locale } = useAppLocale();
+  const isAr = locale === 'ar';
+
   const textareaRefs = useRef<Record<string, HTMLTextAreaElement | null>>({});
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [dragActive, setDragActive] = useState(false);
 
   function addBlock(type: Exclude<EvidenceBlockType, 'SCREENSHOT'>) {
-    const defaultCaptions: Record<Exclude<EvidenceBlockType, 'SCREENSHOT'>, string> = {
-      STEPS: 'خطوات إعادة إنتاج الثغرة · Steps to Reproduce',
-      HTTP_REQUEST: 'طلب HTTP · HTTP Request Sample',
-      HTTP_RESPONSE: 'استجابة HTTP · HTTP Response Sample',
-      LOG: 'مخرجات الطرفية · Terminal Output',
-    };
+    const defaultCaptions: Record<Exclude<EvidenceBlockType, 'SCREENSHOT'>, string> = isAr
+      ? {
+          STEPS: 'خطوات إعادة إنتاج الثغرة',
+          HTTP_REQUEST: 'طلب HTTP',
+          HTTP_RESPONSE: 'استجابة HTTP',
+          LOG: 'مخرجات الطرفية',
+        }
+      : {
+          STEPS: 'Steps to Reproduce',
+          HTTP_REQUEST: 'HTTP Request Sample',
+          HTTP_RESPONSE: 'HTTP Response Sample',
+          LOG: 'Terminal / Tool Output',
+        };
     onChange([
       ...items,
       {
@@ -131,7 +142,11 @@ export function PocEvidenceBuilder({
   async function handleFileUpload(file: File) {
     setUploadError(null);
     if (!findingId) {
-      setUploadError('احفظ مسودة الثغرة أولاً قبل رفع لقطات الشاشة.');
+      setUploadError(
+        isAr
+          ? 'احفظ مسودة الثغرة أولاً قبل رفع لقطات الشاشة.'
+          : 'Save the finding draft first before uploading screenshots.',
+      );
       return;
     }
 
@@ -174,14 +189,18 @@ export function PocEvidenceBuilder({
 
   return (
     <div className="space-y-4 rounded-2xl border border-border bg-surface p-5 shadow-card">
-      {/* Header & Pill Toolbar (Images 8 & 10) */}
+      {/* Header & Pill Toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
         <div>
           <h3 className="font-display text-sm font-extrabold text-ink-primary">
-            بناء إثبات المفهوم والأدلة · PoC &amp; Evidence Builder
+            {isAr
+              ? 'بناء إثبات المفهوم والأدلة · PoC & Evidence Builder'
+              : 'Structured PoC & Evidence Builder'}
           </h3>
           <p className="text-xs text-ink-secondary">
-            خطوات الاستغلال وطلبات HTTP مع إخفاء الأسرار الحقيقي (True Redaction) ولقطات منزوعة EXIF
+            {isAr
+              ? 'خطوات الاستغلال وطلبات HTTP مع إخفاء الأسرار الحقيقي (True Redaction) ولقطات منزوعة EXIF'
+              : 'Steps, HTTP logs with True Redaction, and EXIF-stripped screenshots'}
           </p>
         </div>
 
@@ -192,28 +211,32 @@ export function PocEvidenceBuilder({
               onClick={() => addBlock('STEPS')}
               className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-subtle/70 px-3 py-1.5 text-xs font-bold text-ink-primary transition hover:border-brand hover:bg-brand-soft/60"
             >
-              <ListOrdered className="h-3.5 w-3.5 text-brand-accent" />+ إضافة خطوات
+              <ListOrdered className="h-3.5 w-3.5 text-brand-accent" />
+              {isAr ? '+ إضافة خطوات' : '+ Steps'}
             </button>
             <button
               type="button"
               onClick={() => addBlock('HTTP_REQUEST')}
               className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-subtle/70 px-3 py-1.5 text-xs font-bold text-ink-primary transition hover:border-brand hover:bg-brand-soft/60"
             >
-              <FileCode2 className="h-3.5 w-3.5 text-brand-accent" />+ طلب HTTP
+              <FileCode2 className="h-3.5 w-3.5 text-brand-accent" />
+              {isAr ? '+ طلب HTTP' : '+ HTTP Request'}
             </button>
             <button
               type="button"
               onClick={() => addBlock('HTTP_RESPONSE')}
               className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-subtle/70 px-3 py-1.5 text-xs font-bold text-ink-primary transition hover:border-brand hover:bg-brand-soft/60"
             >
-              <FileCode2 className="h-3.5 w-3.5 text-brand-accent" />+ استجابة HTTP
+              <FileCode2 className="h-3.5 w-3.5 text-brand-accent" />
+              {isAr ? '+ استجابة HTTP' : '+ HTTP Response'}
             </button>
             <button
               type="button"
               onClick={() => addBlock('LOG')}
               className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-subtle/70 px-3 py-1.5 text-xs font-bold text-ink-primary transition hover:border-brand hover:bg-brand-soft/60"
             >
-              <Terminal className="h-3.5 w-3.5 text-brand-accent" />+ مخرج الطرفية
+              <Terminal className="h-3.5 w-3.5 text-brand-accent" />
+              {isAr ? '+ مخرج الطرفية' : '+ Terminal Output'}
             </button>
           </div>
         )}
@@ -233,7 +256,7 @@ export function PocEvidenceBuilder({
                 key={item.localId}
                 className="overflow-hidden rounded-2xl border border-slate-800 bg-[#091221] text-slate-100 shadow-md"
               >
-                {/* Dark Terminal Bar (Images 8 & 10) */}
+                {/* Dark Terminal Bar */}
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 bg-[#0D1A30] px-3.5 py-2">
                   <div className="flex items-center gap-2">
                     <span className="rounded-lg bg-slate-800/90 px-2.5 py-0.5 font-mono-audit text-[10px] font-bold text-cyan-300">
@@ -251,7 +274,11 @@ export function PocEvidenceBuilder({
                       <button
                         type="button"
                         onClick={() => handleRedactSelection(item)}
-                        title="حدد النص الحساس بالأسفل ثم اضغط لاستبداله نهائياً بـ [REDACTED]"
+                        title={
+                          isAr
+                            ? 'حدد النص الحساس بالأسفل ثم اضغط لاستبداله نهائياً بـ [REDACTED]'
+                            : 'Highlight sensitive text below, then click to permanently replace with [REDACTED]'
+                        }
                         className="inline-flex items-center gap-1 rounded-lg border border-amber-400/40 bg-amber-500/15 px-2.5 py-1 text-[11px] font-semibold text-amber-200 hover:bg-amber-500/25"
                       >
                         <EyeOff className="h-3 w-3" /> Redact Selection
@@ -296,7 +323,7 @@ export function PocEvidenceBuilder({
                     disabled={disabled}
                     value={item.caption}
                     onChange={(e) => updateItem(item.localId, { caption: e.target.value })}
-                    placeholder="عنوان الدليل..."
+                    placeholder={isAr ? 'عنوان الدليل...' : 'Evidence caption...'}
                     className="w-full rounded-lg border border-slate-800 bg-[#0D182C] px-3 py-1.5 text-xs font-medium text-slate-200 placeholder:text-slate-500 focus:border-cyan-400/60 focus:outline-none"
                   />
 
@@ -309,7 +336,9 @@ export function PocEvidenceBuilder({
                     dir="ltr"
                     value={item.contentText}
                     onChange={(e) => updateItem(item.localId, { contentText: e.target.value })}
-                    placeholder={'GET /api/v1/resource HTTP/1.1\nHost: target.example\nAuthorization: Bearer [REDACTED]'}
+                    placeholder={
+                      'GET /api/v1/resource HTTP/1.1\nHost: target.example\nAuthorization: Bearer [REDACTED]'
+                    }
                     className="w-full rounded-xl border border-slate-800/80 bg-[#070E1B] p-3 font-mono-audit text-xs leading-relaxed text-cyan-100 placeholder:text-slate-600 focus:border-cyan-400/60 focus:outline-none"
                   />
                 </div>
@@ -368,7 +397,7 @@ export function PocEvidenceBuilder({
                 disabled={disabled}
                 value={item.caption}
                 onChange={(e) => updateItem(item.localId, { caption: e.target.value })}
-                placeholder="عنوان الدليل..."
+                placeholder={isAr ? 'عنوان الدليل...' : 'Evidence caption...'}
                 className="mb-2 w-full rounded-xl border border-border bg-surface px-3 py-1.5 text-xs font-medium text-ink-primary focus:border-brand focus:outline-none"
               />
 
@@ -427,13 +456,23 @@ export function PocEvidenceBuilder({
         >
           <ImagePlus className="mb-2 h-6 w-6 text-brand-accent" />
           <p className="text-xs font-bold text-ink-primary">
-            اسحب وأفلت لقطة شاشة إثبات المفهوم (PNG, JPEG, WebP — حد أقصى 5 MB)
+            {isAr
+              ? 'اسحب وأفلت لقطة شاشة إثبات المفهوم (PNG, JPEG, WebP — حد أقصى 5 MB)'
+              : 'Drag & drop PoC Screenshot (PNG, JPEG, WebP — max 5 MB)'}
           </p>
           <p className="mt-0.5 text-[11px] text-ink-secondary">
-            تحقق Magic-byte · إزالة بيانات EXIF/GPS تلقائياً قبل التخزين
+            {isAr
+              ? 'تحقق Magic-byte · إزالة بيانات EXIF/GPS تلقائياً قبل التخزين'
+              : 'Magic-byte verified · EXIF/GPS metadata stripped automatically before storage'}
           </p>
           <label className="mt-3 cursor-pointer rounded-xl bg-[#0B182E] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#14284B] dark:bg-cyan-500 dark:text-[#071120]">
-            {uploading ? 'جاري إزالة EXIF والرفع...' : 'اختيار لقطة شاشة'}
+            {uploading
+              ? isAr
+                ? 'جاري إزالة EXIF والرفع...'
+                : 'Stripping EXIF & Uploading...'
+              : isAr
+                ? 'اختيار لقطة شاشة'
+                : 'Select Screenshot'}
             <input
               type="file"
               accept="image/png,image/jpeg,image/webp"

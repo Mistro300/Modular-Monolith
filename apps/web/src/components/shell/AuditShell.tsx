@@ -87,7 +87,9 @@ export function AuditShell({
   if (loading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-canvas text-sm text-ink-secondary">
-        Loading VulnOps Audit workspace...
+        {locale === 'ar'
+          ? 'جاري تحميل مساحة عمل VulnOps Audit...'
+          : 'Loading VulnOps Audit workspace...'}
       </div>
     );
   }

@@ -17,6 +17,7 @@ import { OWASP_TOP_10_2021 } from '@vulnops/shared-types';
 import { AuditShell } from '@/components/shell/AuditShell';
 import { SeverityBadge } from '@/components/ui/Badges';
 import { apiFetch } from '@/lib/api-client';
+import { useAppLocale } from '@/lib/intl-provider';
 
 interface TemplateRow {
   id: string;
@@ -50,6 +51,9 @@ function getTemplateIconMeta(owaspCategory: string, severity: string) {
 }
 
 function TemplatesLibraryContent() {
+  const { locale } = useAppLocale();
+  const isAr = locale === 'ar';
+
   const [templates, setTemplates] = useState<TemplateRow[]>([]);
   const [owaspCategory, setOwaspCategory] = useState('');
   const [search, setSearch] = useState('');
@@ -74,17 +78,19 @@ function TemplatesLibraryContent() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
-      {/* Header (Image 6) */}
+      {/* Header */}
       <div className="space-y-1">
         <p className="font-mono-audit text-[11px] font-bold uppercase tracking-widest text-ink-secondary">
           KNOWLEDGE BASE
         </p>
         <h1 className="font-display text-2xl font-extrabold tracking-tight text-ink-primary sm:text-3xl">
-          مكتبة قوالب OWASP · OWASP Top 10:2021
+          {isAr
+            ? 'مكتبة قوالب OWASP · OWASP Top 10:2021'
+            : 'OWASP Top 10:2021 Vulnerability Templates'}
         </h1>
       </div>
 
-      {/* Rounded Filter & Search Toolbar (Image 6) */}
+      {/* Rounded Filter & Search Toolbar */}
       <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-surface p-3 shadow-card">
         <div className="relative min-w-[240px] flex-1">
           <Search className="pointer-events-none absolute start-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-secondary" />
@@ -92,7 +98,11 @@ function TemplatesLibraryContent() {
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="بحث بالعنوان أو CWE أو تصنيف OWASP..."
+            placeholder={
+              isAr
+                ? 'بحث بالعنوان أو CWE أو تصنيف OWASP...'
+                : 'Search by title, CWE, or OWASP category...'
+            }
             className="w-full rounded-xl border border-border bg-canvas py-2 pe-3.5 ps-10 text-xs text-ink-primary placeholder:text-ink-secondary/70 focus:border-brand focus:outline-none"
           />
         </div>
@@ -102,7 +112,7 @@ function TemplatesLibraryContent() {
           onChange={(e) => setOwaspCategory(e.target.value)}
           className="rounded-xl border border-border bg-canvas px-3.5 py-2 text-xs font-semibold text-ink-primary focus:border-brand focus:outline-none"
         >
-          <option value="">جميع تصنيفات OWASP</option>
+          <option value="">{isAr ? 'جميع تصنيفات OWASP' : 'All OWASP Categories'}</option>
           {OWASP_TOP_10_2021.map((c) => (
             <option key={c.code} value={c.code}>
               {c.code} — {c.nameEn}
@@ -120,12 +130,12 @@ function TemplatesLibraryContent() {
             className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-canvas px-3 py-2 text-xs font-semibold text-ink-secondary hover:border-brand hover:text-ink-primary"
           >
             <SlidersHorizontal className="h-3.5 w-3.5" />
-            إعادة ضبط
+            {isAr ? 'إعادة ضبط' : 'Reset'}
           </button>
         )}
       </div>
 
-      {/* 3-Column OWASP Template Cards Grid (Image 6) */}
+      {/* 3-Column OWASP Template Cards Grid */}
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
         {templates.map((tpl) => {
           const { gradient, Icon } = getTemplateIconMeta(tpl.owaspCategory, tpl.defaultSeverity);
@@ -144,10 +154,12 @@ function TemplatesLibraryContent() {
                       {tpl.owaspCategory} · {tpl.cweId}
                     </span>
                     <h2 className="font-display text-base font-extrabold leading-snug text-ink-primary">
-                      {tpl.titleAr || tpl.title}
+                      {isAr ? tpl.titleAr || tpl.title : tpl.title}
                     </h2>
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="text-xs font-semibold text-ink-secondary">{tpl.title}</span>
+                      {isAr && tpl.titleAr && (
+                        <span className="text-xs font-semibold text-ink-secondary">{tpl.title}</span>
+                      )}
                       <span className="rounded bg-[#0F1E3A] px-1.5 py-0.5 font-mono-audit text-[10px] font-bold text-white dark:bg-cyan-500/20 dark:text-cyan-300">
                         {shortCode}
                       </span>
@@ -180,7 +192,7 @@ function TemplatesLibraryContent() {
                   className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-canvas px-3.5 py-1.5 text-xs font-bold text-ink-primary transition hover:border-brand hover:bg-[#0B182E] hover:text-white dark:hover:bg-cyan-500 dark:hover:text-[#071120]"
                 >
                   <Plus className="h-3.5 w-3.5" />
-                  استخدام القالب
+                  {isAr ? 'استخدام القالب' : 'Use Template'}
                   <ArrowUpRight className="h-3.5 w-3.5" />
                 </Link>
                 <span className="font-mono-audit text-[10px] font-semibold text-ink-secondary">
@@ -194,7 +206,9 @@ function TemplatesLibraryContent() {
 
       {templates.length === 0 && (
         <div className="rounded-2xl border border-border bg-surface p-10 text-center text-sm text-ink-secondary shadow-card">
-          لا توجد قوالب مطابقة لمعايير البحث الحالية.
+          {isAr
+            ? 'لا توجد قوالب مطابقة لمعايير البحث الحالية.'
+            : 'No templates match your current search criteria.'}
         </div>
       )}
     </div>

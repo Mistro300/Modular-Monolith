@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import {
+  Globe,
   Lock,
   Mail,
   Network,
@@ -12,6 +13,7 @@ import {
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useAuth } from '@/lib/auth-context';
+import { useAppLocale } from '@/lib/intl-provider';
 
 const DEMO_ACCOUNTS = [
   {
@@ -45,6 +47,7 @@ const DEMO_ACCOUNTS = [
 
 export function LoginGate() {
   const t = useTranslations('auth');
+  const { locale, setLocale } = useAppLocale();
   const { login, verifyMfaLogin } = useAuth();
   const [email, setEmail] = useState('lead@vulnops.demo');
   const [password, setPassword] = useState('DemoPass#2026!');
@@ -93,17 +96,28 @@ export function LoginGate() {
       {/* Start Panel: Clean White Auth Card (Image 1 Right/Start in RTL) */}
       <div className="flex items-center justify-center p-6 sm:p-10">
         <div className="w-full max-w-[440px] rounded-2xl border border-border bg-surface p-7 shadow-card sm:p-8">
-          {/* Header Row with Shield Emblem + OWASP Pill */}
-          <div className="mb-5 flex items-center justify-between gap-3">
+          {/* Header Row with Shield Emblem + OWASP Pill + Language Switch */}
+          <div className="mb-5 flex items-center justify-between gap-2">
             <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-[#0F1E3A] via-[#133254] to-[#0D9488] text-cyan-300 shadow-[0_8px_22px_-4px_rgba(13,148,136,0.45)]">
               <ShieldCheck className="h-6 w-6" />
             </div>
-            <span className="rounded-lg border border-border bg-subtle/80 px-3 py-1 font-mono-audit text-[11px] font-bold tracking-wider text-ink-secondary">
-              OWASP TOP 10 &amp; CVSS V3.1
-            </span>
+            <div className="flex items-center gap-2">
+              <span className="rounded-lg border border-border bg-subtle/80 px-2.5 py-1 font-mono-audit text-[10px] font-bold tracking-wider text-ink-secondary">
+                OWASP TOP 10 &amp; CVSS V3.1
+              </span>
+              <button
+                type="button"
+                onClick={() => setLocale(locale === 'ar' ? 'en' : 'ar')}
+                title="Switch Language"
+                className="inline-flex items-center gap-1 rounded-lg border border-border bg-subtle px-2.5 py-1 font-mono-audit text-[11px] font-bold text-ink-primary transition hover:border-brand-accent"
+              >
+                <Globe className="h-3.5 w-3.5 text-brand-accent" />
+                {locale === 'ar' ? 'EN' : 'AR'}
+              </button>
+            </div>
           </div>
 
-          <h1 className="mb-6 font-arabic text-2xl font-extrabold text-ink-primary">
+          <h1 className="mb-6 font-display text-2xl font-extrabold text-ink-primary">
             {t('signInTitle')}
           </h1>
 
